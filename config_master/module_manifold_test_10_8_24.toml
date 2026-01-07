@@ -1,0 +1,256 @@
+[module]
+module_name = "Sample Processing Module"
+module_id = 1
+ip_addr = "127.0.0.1"
+ip_port = 8001
+
+[configuration]
+config_name = "Manifold test!"
+version = "0.1"
+date = "10/8/2024"
+author = "Stav Elazar Mittelman" 
+description = "Verify chip manifold interface" 
+
+[device]
+    
+    [device.uprocess]
+
+        [device.uprocess.usb_interface]
+            serial_number = "E03AF42C4885EA11B6E152C15EA640B0"
+
+        [device.uprocess.valve_manifold]
+
+            [device.uprocess.valve_manifold.M1]
+            addr = 20
+            P1 = {alias = "TPV1", type = "AV201", ports = ["AIR","MPV1"]}
+            P2 = {alias = "MPV1", type = "AV801", ports = ["NONE","NONE","WATER","NONE","NONE","NONE","CP1","CP2"]}
+            P3 = {alias = "MPV2", type = "AV801", ports = ["SEQ","OPEN","NONE","NONE","BUFFER","WASTE","NONE","NONE"]}
+            P4 = {alias = "A4", type = "AV201", ports = ["A","B"]}
+    
+
+        [device.uprocess.syringe_pump]
+
+            [device.uprocess.syringe_pump.S1]
+            addr = 84
+            volume_ul = 100
+            default_flowrate = 500
+            purge_fill_flowrate = 2000
+
+        [device.uprocess.syringe_valve_connection]
+            S1 = "TPV1"
+
+
+
+[macros]
+
+    [macros.M0] #Main MACRO
+        description = "Main entrypoint macro, calls all other macros."
+        L0 = {func = "MACRO_LOG", msg = "Starting Macro: M0"}
+        # L1 = {func = "MACRO_CALL", macro_num = "M21"}
+        # L2 = {func = "MACRO_CALL", macro_num = "M1"}
+        # L3 = {func = "MACRO_CALL", macro_num = "M2"}
+        # L4 = {func = "MACRO_CALL", macro_num = "M3"}
+        # L5 = {func = "MACRO_CALL", macro_num = "M4"}
+        # L6 = {func = "MACRO_CALL", macro_num = "M5"}
+        # L7 = {func = "MACRO_CALL", macro_num = "M6"}
+        # L8 = {func = "MACRO_CALL", macro_num = "M7"}
+        # L9 = {func = "MACRO_LOG", msg = "Ending Macro: M0"}
+
+    # [macros.M20] #Prime water
+    #     description = "Prime water before beggining run."
+    #     L0 = {func = "MACRO_LOG", msg = "M20 [Prime Water]: Start!"}
+    #     L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+    #     #Purge syringe
+    #     L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "AIR", OC_valve = [["A2","OPEN"],["A4","OPEN"]]}
+    #     #Prime water
+    #     L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"WATER" = 50}, output = "CHIP4", OC_valve = [["A2","OPEN"],["A4","OPEN"]]}
+    #     #Purge water
+    #     L4 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "WATER", OC_valve = [["A2","OPEN"],["A4","OPEN"]]}
+    #     L5 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+    #     L6 = {func = "MACRO_LOG", msg = "M20 [Prime Water]: Stop!"}
+
+    # [macros.M21] #Purge syringe
+    #     description = "Purge syringe."
+    #     L0 = {func = "MACRO_LOG", msg = "M21 [Purge Syringe]: Start!"}
+    #     L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+    #     L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "AIR", OC_valve = [["A2","OPEN"],["A4","OPEN"]]}
+    #     L3 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+    #     L4 = {func = "MACRO_LOG", msg = "M21 [Purge Syringe]: Stop!"}
+
+    # [macros.M1] #Step #1 - Move fluid into PCR chamber
+    #     description = "Sample Processing - Step 1: Move fluid into PCR chamber."
+    #     L0 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+    #     L1 = {func = "MACRO_LOG", msg = "M1 [Step 1]: Start!"}
+    #     L2 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
+    #     L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 96}, output = "CP1"}
+    #     L4 = {func = "MACRO_LOG", msg = "M1 [Step 1]: Stop!"}
+
+    # [macros.M2] #Step #2 - Perform PCR
+    #     description = "Sample Processing - Step 2: Perform PCR."
+    #     L0 = {func = "MACRO_LOG", msg = "M2 [Step 2]: Start!"}
+    #     L2 = {func = "MACRO_LOG", msg = "M2 [Step 2]: Stop!"}
+
+    # [macros.M3] #Step #3 -
+    #     description = "Sample Processing - Step 3: Filter, incubate, and dilute."
+    #     L0 = {func = "MACRO_LOG", msg = "M3 [Step 3]: Start!"}
+    #     L1 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
+    #     L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 94}, output = "CP1"}
+    #     L3 = {func = "MACRO_SLEEP", time = 120}
+
+    #     #Purge syringe
+    #     L4 = {func = "MACRO_CALL", macro_num = "M1000"}
+
+    #     #Pull back fluid
+    #     L5 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 200, flowrate_out = 2800}
+    #     L6 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
+    #     L7 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"CP1" = 94}, output = "AIR"}
+    #     L8 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+    #     L9 = {func = "MACRO_LOG", msg = "M3 [Step 3]: Stop!"}
+
+    # [macros.M4] #Step #4 - 
+    #     description = "Inject water in P4 for dilution."
+    #     L0 = {func = "MACRO_LOG", msg = "M4 [Step 4]: Start!"}
+
+    #     #Purge syringe
+    #     L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+
+    #     #Push water to CHIP4 and purge water from syringe
+    #     L2 = {func = "MACRO_LOG", msg = "M4 [Step 4]: Push and position water into dilution chamber!"}
+    #     L3 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
+    #     L4 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"WATER" = 75}, output = "CP2"}
+    #     L5 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 86}, output = "CP2"}
+
+    #     L6 = {func = "MACRO_LOG", msg = "M4 [Step 4]: Incubate."}
+    #     L7 = {func = "MACRO_SLEEP", time = 120}
+
+    #     L8 = {func = "MACRO_LOG", msg = "M4 [Step 4]: Purge water."}
+    #     L9 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+    #     L10 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "WATER"}
+    #     L11 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+
+    #     L12 = {func = "MACRO_LOG", msg = "M4 [Step 4]: Stop!"}
+
+    # [macros.M5] #Step #5
+    #     description = "Push to ONT1 and incubate."
+    #     L0 = {func = "MACRO_LOG", msg = "M5 [Step 5 - ONT1]: Start!"}
+    #     L1 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 135}, output = "CP2"}
+
+    #     L2 = {func = "MACRO_LOG", msg = "M5 [Step 5 - ONT1]: Incubate."}
+    #     L3 = {func = "MACRO_SLEEP", time = 600}
+    #     L4 = {func = "MACRO_LOG", msg = "M5 [Step 5 - ONT1]: Stop!"}
+
+    # [macros.M6] #Step #6
+    #     description = "Push to ONT2 and incubate."
+    #     L0 = {func = "MACRO_LOG", msg = "M6 [Step 6 - ONT2]: Start!"}
+    #     L1 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 140}, output = "CP2"}
+
+    #     L2 = {func = "MACRO_LOG", msg = "M6 [Step 6 - ONT2]: Incubate."}
+    #     L3 = {func = "MACRO_SLEEP", time = 600}
+    #     L4 = {func = "MACRO_LOG", msg = "M6 [Step 6 - ONT2]: Stop!"}
+
+    # [macros.M7] #Step #7
+    #     description = "Push final product."
+    #     L0 = {func = "MACRO_LOG", msg = "M7 [Step 7]: Start!"}
+    #     L1 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 160}, output = "CP2"}
+    #     L2 = {func = "MACRO_LOG", msg = "M7 [Step 7]: Stop!"}
+
+
+    [macros.M1000] #Purge syringe
+        description = "Purge syringe."
+        L0 = {func = "MACRO_LOG", msg = "M1000 [Purge Syringe]: Start!"}
+        L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+        # L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 75}, output = "AIR"}
+        L2 = {func = "SET_VALVES", listTuple = [["TPV1", "AIR"]]}
+        L3 = {func = "SET_VOLUME", syrSelect = "S1", targetVol = 0.1}
+        L4 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2000, flowrate_out = 2000}
+        L5 = {func = "MACRO_LOG", msg = "M21 [Purge Syringe]: Stop!"}
+
+    [macros.M100] 
+        description = "Prime CL5 w/ buffer."
+        L0 = {func = "MACRO_LOG", msg = "M100 [Prime Buffer]: Start!"}
+        L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+        L2 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 400, flowrate_out = 2800}
+        L3 = {func = "SET_VALVES", listTuple = [["MPV2", "BUFFER"]]}
+        L4 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"CP2" = 135}, output = "AIR"}
+
+        L5 = {func = "MACRO_CALL", macro_num = "M1000"}
+        L6 = {func = "SET_VALVES", listTuple = [["MPV2", "SEQ"]]}
+        L7 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 400}
+        L8 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 120}, output = "CP2"}
+        L9 = {func = "MACRO_LOG", msg = "M100 [Prime Buffer]: Stop!"}
+
+    [macros.M101] 
+        description = "Prime CL2 and CL4 w/ water."
+        L0 = {func = "MACRO_LOG", msg = "M101 [Prime Water]: Start!"}
+        L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+        L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"WATER" = 132}, output = "CP2"}
+        L4 = {func = "MACRO_LOG", msg = "M101 [Prime Water]: Stop!"}
+
+    [macros.M110]
+    description = "Manifold - Step 1: Push fluid off chip."
+    L0 = {func = "MACRO_LOG", msg = "M110 [Manifold - Step 1]: Start!"}
+    # L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+    L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 160}, output = "CP2"}
+    L4 = {func = "MACRO_LOG", msg = "M110 [Manifold - Step 1]: Stop!"}
+
+    [macros.M111]
+    description = "Manifold - Step 2: Load sample on sequencer."
+    L0 = {func = "MACRO_LOG", msg = "M111 [Manifold - Step 2]: Start!"}
+    # L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "SET_VALVES", listTuple = [["MPV2", "SEQ"]]}
+    L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 50}, output = "CP2"}
+    L4 = {func = "MACRO_LOG", msg = "M111 [Manifold - Step 2]: Stop!"}
+
+    [macros.M112]
+    description = "Manifold - Step 3: Purge IL2."
+    L0 = {func = "MACRO_LOG", msg = "M112 [Manifold - Step 3]: Start!"}
+    # L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+    L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "CP2"}
+    L4 = {func = "MACRO_LOG", msg = "M112 [Manifold - Step 3]: Stop!"}
+
+    [macros.M113]
+    description = "Manifold - Step 4: Push sample onto sequencer."
+    L0 = {func = "MACRO_LOG", msg = "M113 [Manifold - Step 4]: Start!"}
+
+    L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "SET_VALVES", listTuple = [["MPV2", "BUFFER"]]}
+    L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"CP2" = 110}, output = "AIR"}
+
+    L4 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L5 = {func = "SET_VALVES", listTuple = [["MPV2", "SEQ"]]}
+    L6 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 170}, output = "CP2"}
+
+    L7 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L8 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+    L9 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "CP2"}
+    L10 = {func = "MACRO_LOG", msg = "M113 [Manifold - Step 4]: Stop!"}
+
+    [macros.M114]
+    description = "Manifold macro"
+
+    L0 = {func = "MACRO_CALL", macro_num = "M110"}
+    L1 = {func = "MACRO_CALL", macro_num = "M111"}
+    L2 = {func = "MACRO_CALL", macro_num = "M112"}
+    L3 = {func = "MACRO_CALL", macro_num = "M113"}
+
+
+
+    
+
+
+
+
+
+
+
+
+   
+        
+
+
+
+
+
+

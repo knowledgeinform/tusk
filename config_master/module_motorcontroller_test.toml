@@ -1,0 +1,42 @@
+[module]
+module_name = "Sample Processing Module"
+module_id = 1
+ip_addr = "127.0.0.1"
+ip_port = 8001
+
+[configuration]
+config_name = "Chip Test #1"
+version = "0.1"
+date = "8/22/2024"
+author = "Stav Elazar Mittelman" 
+description = "Testing motor controller." 
+
+[device]
+    
+    [device.motorcontroller]
+
+        [device.motorcontroller.MC1]
+            usb_interface.serial_number = "A4D131453C9CED11924BF76BE259FB3E"
+            default_speed = 125
+            open_position = 1500
+            closed_position = 3500
+            
+[macros]
+
+    [macros.M0] #Main MACRO
+        description = "test macro."
+        L0 = {func = "MACRO_LOG", msg = "Starting Macro: M0"}
+        L1 = {func = "MOTORCONTROLLER_HOME", alias = "MC1"}
+        L2 = {func = "MOTORCONTROLLER_ABSOLUTE", alias = "MC1", position = 2500}
+        L3 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = true}
+        L4 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = false}
+        L5 = {func = "MACRO_LOG", msg = "Ending Macro: M0"}
+
+    
+        
+
+
+
+
+
+

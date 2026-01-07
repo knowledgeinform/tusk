@@ -1,0 +1,75 @@
+[module]
+module_name = "Sample Processing Module"
+module_id = 1
+ip_addr = "127.0.0.1"
+port = 8001
+
+[configuration]
+config_name = "Master Module Config"
+version = "0.1.1"
+date = "7/12/2023"
+author = "Stav Elazar Mittelman" 
+description = "Testing sample processing module configuration file." 
+
+[device]
+    
+    # [device.uprocess]
+
+    #     [device.uprocess.usb_interface]
+    #         serial_number = "38A52D5D4E85EA118A8B50C15EA640B0"
+
+    #     [device.uprocess.valve_manifold]
+
+    #         [device.uprocess.valve_manifold.M1]
+    #         addr = 10
+    #         P1 = {alias = "A1", type = "AV201", ports = ["S1","A3"]}
+    #         P2 = {alias = "A2", type = "AV201", ports = ["OPEN","CLOSE"]}
+    #         P3 = {alias = "A3", type = "AV801", ports = ["AIR","H2O","CHIP4","NONE","NONE","CHIP2","NONE","NONE"]}
+    #         P4 = {alias = "A4", type = "AV201", ports = ["OPEN","CLOSE"]}
+    
+
+    #         # [device.uprocess.valve_manifold.M2]
+    #         # addr = 11
+
+    #     [device.uprocess.syringe_pump]
+
+    #         [device.uprocess.syringe_pump.S1]
+    #         addr = 103
+    #         volume_ul = 100
+    #         default_flowrate = 500.4
+    #         purge_fill_flowrate = 2000
+
+    #     [device.uprocess.syringe_valve_connection]
+    #         S1 = "A1"
+
+    
+    [device.tec]
+
+
+        [device.tec.T1]
+            usb_interface.serial_number = "DK0FPV2KA"
+            channel = 1
+            max_temp = 105
+            sampling_period = 200 #ms
+            ramp_rate = 2.5 #C/s
+
+        # [device.tec.T2]
+        #     usb_interface.serial_number = "ABC1H3"
+        #     channel = 2
+        #     max_temp = 90
+        #     sampling_period = 500 #ms
+        #     ramp_rate = 2.5 #C/s
+
+
+
+[macros]
+
+    [macros.M0]
+        L0 = {func = "SET_TEMP_PROFILE", alias = "T1", ramp_rate = 4}
+        L1 = {func = "TOGGLE_TEC", alias = "T1", enable = "True"}
+        L2 = {func = "MACRO_LOOP", macro_num = "M1", count = 1}
+        L3 = {func = "TOGGLE_TEC", alias = "T1", enable = "False"}
+
+    [macros.M1]
+        L0 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 85, hold_time = 5}
+        # L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95, hold_time = 5}

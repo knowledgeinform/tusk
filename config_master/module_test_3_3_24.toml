@@ -1,0 +1,107 @@
+[module]
+module_name = "Sample Processing Module"
+module_id = 1
+ip_addr = "127.0.0.1"
+ip_port = 8001
+
+[configuration]
+config_name = "Demo Test #1"
+version = "0.1"
+date = "3/3/2024"
+author = "Stav Elazar Mittelman" 
+description = "Demonstration of latest sample processing protocol." 
+
+[device]
+    
+    [device.uprocess]
+
+        [device.uprocess.usb_interface]
+            serial_number = "38A52D5D4E85EA118A8B50C15EA640B0"
+
+        [device.uprocess.valve_manifold]
+
+            [device.uprocess.valve_manifold.M1]
+            addr = 10
+            P1 = {alias = "A1", type = "AV201", ports = ["AIR","A3"]}
+            P2 = {alias = "A2", type = "AV201", ports = ["CLOSE","OPEN"]}
+            P3 = {alias = "A3", type = "AV801", ports = ["NONE","NONE","WATER","NONE","NONE","NONE","CHIP2","CHIP4"]}
+            P4 = {alias = "A4", type = "AV201", ports = ["CLOSE","OPEN"]}
+    
+
+        [device.uprocess.syringe_pump]
+
+            [device.uprocess.syringe_pump.S1]
+            addr = 103
+            volume_ul = 100
+            default_flowrate = 500
+            purge_fill_flowrate = 2000
+
+        [device.uprocess.syringe_valve_connection]
+            S1 = "A1"
+
+    
+    [device.tec]
+
+
+        [device.tec.T1]
+            usb_interface.serial_number = "DK0FPV2KA"
+            channel = 1
+            max_temp = 105
+            sampling_period = 200 #ms
+            ramp_rate = 2.5 #C/s
+
+
+
+[macros]
+
+    [macros.M0] #Main MACRO
+        description = "Main entrypoint macro, calls all other macros."
+        L0 = {func = "MACRO_LOG", msg = "Starting Macro: M0"}
+        L1 = {func = "MACRO_CALL", macro_num = "M1"}
+        L2 = {func = "MACRO_CALL", macro_num = "M2"}
+        L3 = {func = "MACRO_CALL", macro_num = "M11"}
+        L4 = {func = "MACRO_LOG", msg = "Ending Macro: M0"}
+
+    [macros.M1] #Step #1
+        description = "Step #1 macro"
+        L0 = {func = "MACRO_LOG", msg = "Starting Macro: M1, STEP #1"}
+        L1 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 150}, output = "CHIP2", OC_valve = [["A2","OPEN"],["A4","CLOSE"]]}
+        L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 150}, output = "CHIP2", OC_valve = [["A2","CLOSE"],["A4","OPEN"]]}
+        L3 = {func = "MACRO_SLEEP", time = 5}
+        L4 = {func = "MACRO_LOG", msg = "Ending Macro: M1, STEP #1"}
+
+    [macros.M2] #Step #2
+        description = "Step #2 macro"
+        L0 = {func = "MACRO_LOG", msg = "Starting Macro: M2, STEP #2"}
+        L1 = {func = "SET_VALVES", listTuple = [["A1", "AIR"], ["A2", "OPEN"], ["A3","WATER"],["A4","OPEN"]]}
+        L2 = {func = "SET_VALVES", listTuple = [["A1", "A3"], ["A2", "CLOSE"], ["A3","CHIP2"],["A4","CLOSE"]]}
+        L3 = {func = "SET_VOLUME", syrSelect = "S1", targetVol = 50.5}
+        L4 = {func = "MACRO_LOG", msg = "Ending Macro: M2, STEP #2"}
+
+    [macros.M11] #TEC Heating Main
+        description = "Main TEC PCR Macro"
+        L0 = {func = "MACRO_PAUSE"}
+        L1 = {func = "MACRO_LOG", msg = "Starting TEC Heating, Macro M11."}
+        L2 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+        L3 = {func = "MACRO_LOOP", macro_num = "M12", count = 5}
+        L4 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        L5 = {func = "MACRO_LOG", msg = "Stopping TEC Heating, Macro M11."}
+
+    [macros.M12] #TEC Heating Macro Loop
+        description = "PCR Thermocycling Profile #1"
+        L0 = {func = "MACRO_LOG", msg = "Starting TEC Heating Profile, Macro M12 loop."}
+        L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 94, hold_time = 5}
+        L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 60, hold_time = 5}
+        L3 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 54, hold_time = 5}
+        L4 = {func = "MACRO_LOG", msg = "Stopiing TEC Heating Profile, Macro M12 loop."}
+
+    [macros.M13] 
+        description = "TEC Shutdown"
+        L0 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        
+
+
+
+
+
+

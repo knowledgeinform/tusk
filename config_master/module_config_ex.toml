@@ -1,0 +1,77 @@
+[module]
+module_name = "Sample Processing Module"
+module_id = 1
+ip_addr = "127.0.0.1"
+port = 8001
+
+[configuration]
+config_name = "Master Module Config"
+version = "0.1.1"
+date = "7/12/2023"
+author = "Stav Elazar Mittelman" 
+description = "Testing sample processing module configuration file." 
+
+[device]
+    
+    [device.uprocess]
+
+        [device.uprocess.usb_interface]
+            serial_number = "ABCDEFG"
+
+        [device.uprocess.valve_manifold]
+
+            [device.uprocess.valve_manifold.M1]
+            addr = 10
+            P1 = {alias = "A1", type = "AV201", ports = ["AIR","A3"]}
+            P3 = {alias = "A3", type = "AV801", ports = ["A1","H2O","CHIP1","NONE","NONE","NONE","NONE","CHIP2"]}
+    
+
+            [device.uprocess.valve_manifold.M2]
+            addr = 11
+
+        [device.uprocess.syringe_pump]
+
+            [device.uprocess.syringe_pump.S1]
+            addr = 12
+            volume_ul = 100
+            default_flowrate = 500.4
+            purge_fill_flowrate = 2000
+
+    
+    # [device.tec]
+
+
+    #     [device.tec.T1]
+    #         usb_interface.serial_number = "ABC123"
+    #         channel = 1
+    #         max_temp = 105
+    #         sampling_period = 200 #ms
+    #         ramp_rate = 2.5 #C/s
+
+    #     [device.tec.T2]
+    #         usb_interface.serial_number = "ABC1H3"
+    #         channel = 2
+    #         max_temp = 90
+    #         sampling_period = 500 #ms
+    #         ramp_rate = 2.5 #C/s
+
+
+
+[macros]
+
+    [macros.M0]
+        L0 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 100, flowrate_out = 1000}
+        L1 = {func = "SET_SYRINGE_FLOWRATE", syrSelect = "S1", flowrate = 2800}
+        L2 = {func = "MACRO_LOOP", macro_num = "M1", count = 5}
+
+    [macros.M1] 
+        L0 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"air" = 10}, output = "p3", OC_valve = [["A3","open"],["A5","closed"]]}
+        L1 = {func = "MACRO_LOOP", macro_num = "M2", count = 3}
+
+    [macros.M2]
+        L0 = {func = "MACRO_LOG", msg = "TESTING COMMENCING!"}      
+
+
+
+
+

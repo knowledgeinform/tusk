@@ -1,0 +1,39 @@
+[tool.poetry]
+name = "tusk-software"
+version = "0.1.0"
+description = ""
+authors = ["elazasa1 <stav.elazar.mittelman@jhuapl.edu>"]
+readme = "README.md"
+packages = [{include = "tusk_software"}]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.12"
+fastapi = {extras = ["all"], version = "^0.100.0"}
+loguru = "^0.7.0"
+python-multipart = "^0.0.6"
+labsmith-uprocess-x64 = "^1.8.0.3.11"
+pytest = "^7.4.2"
+pytest-asyncio = "^0.21.1"
+mecom = {path = "local_lib/pyMeCom"}
+pyserial-asyncio = "^0.6"
+
+
+[[tool.poetry.source]]
+name = "artifactory"
+url = "https://artifactory.jhuapl.edu/artifactory/api/pypi/python-remote/simple"
+priority = "primary"
+
+
+[tool.poetry.group.dev.dependencies]
+black = "^24.4.2"
+pylint = {extras = ["pyreverse"], version = "^3.2.2"}
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+
+[tool.black]
+# include = ['./tusk_scheduler/','./tusk_node/','./local_lib/']
+# exclude = ''
+include = '.*\.py$'

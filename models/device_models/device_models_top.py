@@ -15,12 +15,14 @@ from models.device_models.motor_controller_models import (
     Py_MotorController,
     parse_mc_devices,
 )
+from models.device_models.sequencer_models import Py_Sequencer, parse_sequencer_devices
 
 
 class Py_Device(BaseModel):
-    uprocess: Py_Uprocess = None
-    tec: Mapping[str, Py_Tec] = None
+    uprocess: Optional[Py_Uprocess] = None
+    tec: Optional[Mapping[str, Py_Tec]] = None
     motorcontroller: Optional[Mapping[str, Py_MotorController]] = None
+    sequencer: Optional[Mapping[str, Py_Sequencer]] = None
 
 
 def parse_config_devices(config: Dict[str, Any]) -> Py_Device:
@@ -35,9 +37,10 @@ def parse_config_devices(config: Dict[str, Any]) -> Py_Device:
     Returns:
         Py_Device: fully defined pydantic model including all devices included in config
     """
-    uprocess_obj: Py_Uprocess = {}
+    uprocess_obj: Py_Uprocess
     tec_obj: Mapping[str, Py_Tec] = {}
     mc_obj: Mapping[str, Py_MotorController] = {}
+    seq_obj: Mapping[str, Py_Sequencer] = {}
     if "device" in config.keys():
         err_list = []
 
@@ -56,9 +59,19 @@ def parse_config_devices(config: Dict[str, Any]) -> Py_Device:
         except Exception as err:
             err_list.append(err)
 
+        try:
+            seq_obj = parse_sequencer_devices(config=config)
+        except Exception as err:
+            err_list.append(err)
+
         logger.error(f"Parse Config Devices Error: {err_list}")
 
-        return Py_Device(uprocess=uprocess_obj, tec=tec_obj, motorcontroller=mc_obj)
+        return Py_Device(
+            uprocess=uprocess_obj,
+            tec=tec_obj,
+            motorcontroller=mc_obj,
+            sequencer=seq_obj,
+        )
 
     else:
         raise ValueError(

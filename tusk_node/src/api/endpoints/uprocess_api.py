@@ -20,18 +20,27 @@ cdtr = c_Conductor()
 mm = MacroManager()
 
 
-@router.post("/register_devices", tags=["register"])
+@router.post("/register_devices", tags=["register"], status_code=status.HTTP_202_ACCEPTED)
 async def register_devices(config_model: Py_Device, resp: Response):
     try:
 
         if test_config.get_test():
-            await asyncio.sleep(2)
+            # await asyncio.sleep(2)
             logger.opt(ansi=True).info(
                 test_config.log_prefix
                 + "completed <yellow>UPROCESS</yellow> REGISTER_DEVICES"
             )
+
+            mm.set_macro(
+                macro_obj=Func_RegisterDevices_API,
+                param=config_model,
+                coro=asyncio.sleep(2),
+            )
         else:
-            await cdtr.register_devices(config_model)
+            coro = cdtr.register_devices(config_model)
+            mm.set_macro(
+                macro_obj=Func_RegisterDevices_API, param=config_model, coro=coro
+            )
 
     except Exception as err:
         logger.exception(err)

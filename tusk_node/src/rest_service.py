@@ -12,13 +12,13 @@ from tusk_node.src.test_mode_config import test_config
 
 # ----------------- Configuring Logging ------------------------*
 
-# # Configure logging for FastAPI
-# uvicorn_error = logging.getLogger("uvicorn.error")
-# uvicorn_error.disabled = False
+# Configure logging for FastAPI
+uvicorn_error = logging.getLogger("uvicorn.error")
+uvicorn_error.disabled = False
 
 # # Disable logging of API paths
-# uvicorn_access = logging.getLogger("uvicorn.access")
-# uvicorn_access.disabled = True
+uvicorn_access = logging.getLogger("uvicorn.access")
+uvicorn_access.disabled = True
 
 # loggers = [logging.getLogger(name) for name in logging.root.manager.loggerDict]
 # print(loggers)

@@ -14,7 +14,7 @@ python-multipart = "^0.0.6"
 labsmith-uprocess-x64 = "^1.8.0.3.11"
 pytest = "^7.4.2"
 pytest-asyncio = "^0.21.1"
-mecom = {path = "local_lib/pyMeCom"}
+mecom = {path = "local_lib/pyMeCom", develop=true}
 pyserial-asyncio = "^0.6"
 
 

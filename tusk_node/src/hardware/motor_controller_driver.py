@@ -64,20 +64,24 @@ class MotorControllerDriver:
         self._state: MotorControllerState = MotorControllerState.IDLE
 
     def get_curr_pos(self) -> int:
-        logger.warning("get_curr_pos")
+        # logger.warning("get_curr_pos")
         return self._curr_pos
 
     def get_fault(self) -> bool:
-        logger.warning("get_fault")
+        # logger.warning("get_fault")
         return self._state == MotorControllerState.FAULT
 
     def get_moving(self) -> bool:
-        logger.warning("get_moving")
+        # logger.warning("get_moving")
         return self._state == MotorControllerState.MOVING
 
     async def a_init(self):
         logger.info(self._logger_context + "async init")
         await self._serial.open()
+        # self._serial._reader.feed_eof()
+        # await self._serial._reader.read()
+        
+        await asyncio.sleep(0.2)
         await self.a_cmd_home()
         logger.info(self._logger_context + "completed async init")
 
@@ -167,6 +171,15 @@ class MotorControllerDriver:
             + f"completed ABSOLUTE cmd: pos = {position}, speed = {speed}!"
         )
 
+    async def a_cmd_stop(self):
+        logger.debug(self._logger_context + f"running STOP cmd!")
+        await self._a_cmd(command_type=0x04)
+        self._state = MotorControllerState.MOVING
+
+        await self._a_moving_wait()
+
+        logger.debug(self._logger_context + f"completed STOP cmd!")
+
     async def a_cmd_relative(self, position: int, speed: int, forward: bool):
         logger.debug(
             self._logger_context
@@ -178,7 +191,9 @@ class MotorControllerDriver:
         else:
             direction = 2
 
-        await self._a_cmd(command_type=0x01, pulses=position, direction=forward)
+        await self._a_cmd(command_type=0x01, pulses=position, direction=direction)
+
+        await self._a_moving_wait()
 
         logger.debug(
             self._logger_context
@@ -197,11 +212,25 @@ if __name__ == "__main__":
 
         m = MotorControllerDriver(alias="MC1", client=client)
 
+        # await m.a_cmd_relative(500, 125, False)
+        # await asyncio.sleep(1)
+        # await m.a_cmd_relative(500, 125, True)
+        # await asyncio.sleep(1)
+        # await m.a_cmd_relative(500, 125, False)
+        # await asyncio.sleep(1)
+        # await m.a_cmd_relative(500, 125, True)
+        # await asyncio.sleep(1)
+        # await m.a_cmd_relative(100, 125, False)
+        # await asyncio.sleep(1)
+        await m._serial.open()
         await m.a_cmd_home()
         await asyncio.sleep(2)
-        await m.a_cmd_absolute(position=4000, speed=125)
-        await asyncio.sleep(2)
-        await m.a_cmd_absolute(position=2000, speed=100)
-        m._log()
+
+        while True:
+
+            await m.a_cmd_absolute(position=12500, speed=200)
+            await asyncio.sleep(2)
+            await m.a_cmd_absolute(position=2000, speed=200)
+            m._log()
 
     asyncio.run(a_main())

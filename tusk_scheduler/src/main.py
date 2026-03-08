@@ -15,5 +15,5 @@ if __name__ == "__main__":
         "tusk_scheduler.src.rest_service:app",
         host="0.0.0.0",
         port=REST_PORT,
-        reload=True,
+        reload=False,
     )

@@ -23,7 +23,7 @@ description = "Verify chip manifold interface"
             [device.uprocess.valve_manifold.M1]
             addr = 20
             P1 = {alias = "TPV1", type = "AV201", ports = ["AIR","MPV1"]}
-            P2 = {alias = "MPV1", type = "AV801", ports = ["NONE","NONE","WATER","NONE","NONE","NONE","CP1","CP2"]}
+            P2 = {alias = "MPV1", type = "AV801", ports = ["NONE","OPEN","WATER","NONE","NONE","CLOSE","CP1","CP2"]}
             P3 = {alias = "MPV2", type = "AV801", ports = ["SEQ","OPEN","NONE","NONE","BUFFER","WASTE","NONE","NONE"]}
             P4 = {alias = "A4", type = "AV201", ports = ["A","B"]}
     
@@ -39,6 +39,18 @@ description = "Verify chip manifold interface"
         [device.uprocess.syringe_valve_connection]
             S1 = "TPV1"
 
+    [device.tec]
+
+
+        [device.tec.T1]
+            usb_interface.serial_number = "DK0FPV2KA"
+            channel = 1
+            max_temp = 105
+            sampling_period = 200 #ms
+            ramp_rate = 2.5 #C/s
+
+
+
 
 
 [macros]
@@ -46,12 +58,18 @@ description = "Verify chip manifold interface"
     [macros.M0] #Main MACRO
         description = "Main entrypoint macro, calls all other macros."
         L0 = {func = "MACRO_LOG", msg = "Starting Macro: M0"}
-        # L1 = {func = "MACRO_CALL", macro_num = "M21"}
-        # L2 = {func = "MACRO_CALL", macro_num = "M1"}
-        # L3 = {func = "MACRO_CALL", macro_num = "M2"}
-        # L4 = {func = "MACRO_CALL", macro_num = "M3"}
-        # L5 = {func = "MACRO_CALL", macro_num = "M4"}
-        # L6 = {func = "MACRO_CALL", macro_num = "M5"}
+        L1 = {func = "MACRO_CALL", macro_num = "M21"}
+        L2 = {func = "MACRO_CALL", macro_num = "M1"}
+        L3 = {func = "MACRO_CALL", macro_num = "M21"}
+        L4 = {func = "MACRO_CALL", macro_num = "M1"}
+        L5 = {func = "MACRO_CALL", macro_num = "M21"}
+        L6 = {func = "MACRO_CALL", macro_num = "M1"}
+        L7 = {func = "MACRO_CALL", macro_num = "M21"}
+        L8 = {func = "MACRO_CALL", macro_num = "M1"}
+        L9 = {func = "MACRO_CALL", macro_num = "M21"}
+        L10 = {func = "MACRO_CALL", macro_num = "M1"}
+        L11 = {func = "MACRO_CALL", macro_num = "M10"}
+
         # L7 = {func = "MACRO_CALL", macro_num = "M6"}
         # L8 = {func = "MACRO_CALL", macro_num = "M7"}
         # L9 = {func = "MACRO_LOG", msg = "Ending Macro: M0"}
@@ -69,23 +87,34 @@ description = "Verify chip manifold interface"
     #     L5 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
     #     L6 = {func = "MACRO_LOG", msg = "M20 [Prime Water]: Stop!"}
 
-    # [macros.M21] #Purge syringe
-    #     description = "Purge syringe."
-    #     L0 = {func = "MACRO_LOG", msg = "M21 [Purge Syringe]: Start!"}
-    #     L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
-    #     L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "AIR", OC_valve = [["A2","OPEN"],["A4","OPEN"]]}
-    #     L3 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
-    #     L4 = {func = "MACRO_LOG", msg = "M21 [Purge Syringe]: Stop!"}
+    [macros.M21] #Purge syringe
+        description = "Purge syringe."
+        L0 = {func = "MACRO_LOG", msg = "M21 [Purge Syringe]: Start!"}
+        L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+        # L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "AIR", OC_valve = [["A2","OPEN"],["A4","OPEN"]]}
+        L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "AIR"}
 
-    # [macros.M1] #Step #1 - Move fluid into PCR chamber
-    #     description = "Sample Processing - Step 1: Move fluid into PCR chamber."
-    #     L0 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
-    #     L1 = {func = "MACRO_LOG", msg = "M1 [Step 1]: Start!"}
-    #     L2 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
-    #     L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 96}, output = "CP1"}
-    #     L4 = {func = "MACRO_LOG", msg = "M1 [Step 1]: Stop!"}
+        L3 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+        L4 = {func = "MACRO_LOG", msg = "M21 [Purge Syringe]: Stop!"}
 
-    # [macros.M2] #Step #2 - Perform PCR
+    [macros.M1] #Step #1 - Move fluid into PCR chamber
+        description = "Sample Processing - Step 1: Move fluid into PCR chamber."
+        L0 = {func = "SET_VALVES", listTuple = [["MPV1", "CLOSE"]]}
+
+        L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 400}
+        L2 = {func = "MACRO_LOG", msg = "M1 [Step 1]: Start!"}
+        L3 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+        L4 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 96}, output = "CP1"}
+        L5 = {func = "MACRO_LOG", msg = "M1 [Step 1]: Stop!"}
+
+  
+
+    [macros.M10] #Step #1 - Move fluid into PCR chamber
+        description = "Sample Processing - Step 2: Open MPV1."
+
+        L0 = {func = "SET_VALVES", listTuple = [["MPV1", "OPEN"]]}
+
+# [macros.M2] #Step #2 - Perform PCR
     #     description = "Sample Processing - Step 2: Perform PCR."
     #     L0 = {func = "MACRO_LOG", msg = "M2 [Step 2]: Start!"}
     #     L2 = {func = "MACRO_LOG", msg = "M2 [Step 2]: Stop!"}
@@ -226,6 +255,34 @@ description = "Verify chip manifold interface"
     L8 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
     L9 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "CP2"}
     L10 = {func = "MACRO_LOG", msg = "M113 [Manifold - Step 4]: Stop!"}
+
+    [macros.M14] #TEC Heating Main
+        description = "Main TEC PCR Macro"
+        L0 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Pause! Waiting for valves to be clamped."}
+        # L1 = {func = "MACRO_PAUSE"}
+        L2 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Valves clamped, start!"}
+        L3 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+
+        #Initial denature 
+        L4 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 94.0, hold_time = 300}
+        L5 = {func = "MACRO_LOOP", macro_num = "M15", count = 35}
+        L6 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        L8 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Thermocycling completed, paused, waiting for valve clamps to be removed."}
+        L7 = {func = "MACRO_PAUSE"}
+        L9 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Stop!"}
+
+    [macros.M15] #TEC Heating Macro Loop
+        description = "PCR Thermocycling Profile #1"
+        L0 = {func = "MACRO_LOG", msg = "Starting TEC Heating Profile, Macro M12 loop."}
+        L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 94.0, hold_time = 45}
+        L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 55.0, hold_time = 30}
+        L3 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 65.0, hold_time = 30}
+        L4 = {func = "MACRO_LOG", msg = "Stopiing TEC Heating Profile, Macro M12 loop."}
+
+    [macros.M16] #TEC Shutdown
+        description = "TEC Shutdown"
+        L0 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+
 
     [macros.M114]
     description = "Manifold macro"

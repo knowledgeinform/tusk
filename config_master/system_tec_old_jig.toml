@@ -1,0 +1,40 @@
+[system]
+name = "OGRe System #1"
+
+[configuration]
+config_name = "Master System Config"
+version = "0.1"
+date = "3/3/2024"
+author = "Stav Elazar Mittelman" 
+description = "System Config" 
+
+[module]
+    
+    [module.1]
+        ip_addr = "127.0.0.1"
+        ip_port = 8001
+        module_name = "Sample Processing #1"
+        module_id = 1
+        module_config_file = "module_tec_old_jig.toml"
+        description = "Testing old tec jig." 
+
+    # [module.2]
+    #     ip_addr = "127.0.0.1"
+    #     ip_port = 8002
+    #     module_name = "Sample Processing #2"
+    #     module_id = 2
+    #     module_config_file = "module_config_ex2.toml"
+    #     description = "Testing sample processing module configuration file." 
+
+
+[macros]
+
+    [macros.M0]
+        L0 = {func = "MODULE_MACRO_CALL", module_id = 2, macro_num = "M1"} 
+        L1 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M0"}
+        L2 = {func = "MODULE_MACRO_CALL", module_id = 2, macro_num = "M2"}
+
+ 
+
+
+

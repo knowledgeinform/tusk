@@ -70,7 +70,7 @@ class MotorControllerManager:
             mc = MotorControllerDriver(alias=alias, client=client)
             self._mc_dict[alias] = mc
             self._mc_models[alias] = model
-
+        
             await mc.a_init()
 
     async def a_register_devices(self, config: Py_Device):
@@ -134,6 +134,14 @@ class MotorControllerManager:
                 speed = model.default_speed
 
             await device.a_cmd_absolute(position=position, speed=speed)
+
+    async def a_api_motor_stop(self, alias: str):
+        if alias not in self._mc_dict.keys():
+            logger.error(self._logger_context + f"Alias: {alias} does not exist!")
+        else:
+            device = self._mc_dict[alias]
+
+            await device.a_cmd_stop()
 
     async def a_api_motor_close(self, alias: str, close: bool):
         if alias not in self._mc_dict.keys():

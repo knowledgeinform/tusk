@@ -125,8 +125,10 @@ class tecManager:
                         enabled=self.TEClist[alias]._enabled,
                         current_temp=self.TEClist[alias].object_temperature,
                         loop_status=self.TEClist[alias].loop_status,
-                        target_temp=self.TEClist[alias].target_object_temperature,
+                        # target_temp=self.TEClist[alias].target_object_temperature,
                         temp_ramp_rate=self.TEClist[alias].coarse_temp_ramp,
+                        fan_channel_1_enabled=self.TEClist[alias].fan_state.get(1),
+                        fan_channel_2_enabled=self.TEClist[alias].fan_state.get(2),
                     )
 
                 return self.status
@@ -151,7 +153,7 @@ class tecManager:
             raise RampRateError("Error: Ramp rate value is set to NONE")
 
     async def setTempHold(
-        self, alias: str, target_temp: Union[int, float], hold_time: Union[int, float]
+        self, alias: str, target_temp: Union[int, float], hold_time: Union[int, float], overshoot_temp: Optional[float] = None, overshoot_delay: Optional[Union[float,int]] = None
     ):
         self.max_temp[alias] = self.TEClist[alias].maxTemp
 
@@ -174,13 +176,13 @@ class tecManager:
             if self.TEClist[alias]._enabled is True:
                 logger.trace("TEC is enabled, running set_temp_hold")
                 await self.TEClist[alias].set_temp_hold(
-                    temp=target_temp, hold=hold_time
+                    temp=target_temp, hold=hold_time, overshoot_temp=overshoot_temp,overshoot_delay=overshoot_delay
                 )
             else:
                 await self.TEClist[alias].enable()
                 logger.trace("TEC is enabled, running set_temp_hold")
                 await self.TEClist[alias].set_temp_hold(
-                    temp=target_temp, hold=hold_time
+                    temp=target_temp, hold=hold_time, overshoot_temp=overshoot_temp,overshoot_delay=overshoot_delay
                 )
 
         except Exception as err:
@@ -192,6 +194,40 @@ class tecManager:
     async def disableTEC(self, alias: str):
         await self.TEClist[alias].disable()
 
+    # FAN CONTROL
+
+    # async def setFanEnable(self, alias: str, enable: bool):
+    #     if alias in self.TEClist:
+    #         self.TEClist[alias].set_fan_enable(enable)
+    #     else:
+    #         raise Exception(f"TEC alias {alias} not registered")
+
+
+    async def setFanEnable(self, alias: str, channel: int, enable: bool):
+        """
+        Enable or disable fan controller per channel.
+        channel must be 1 or 2.
+        """
+
+        if alias not in self.TEClist:
+            raise Exception(f"TEC alias {alias} not registered")
+
+        if channel not in (1, 2):
+            raise ValueError("Fan channel must be 1 or 2")
+
+        try:
+            self.TEClist[alias].set_fan_enable(enable=enable, channel=channel)
+        except Exception as err:
+            logger.exception(
+                f"Failed to set fan enable for alias={alias}, channel={channel}"
+           )
+            raise
+
+    async def enableFan(self, alias: str, channel: int):
+        await self.setFanEnable(alias=alias, channel=channel, enable=True)
+
+    async def disableFan(self, alias: str, channel: int):
+        await self.setFanEnable(alias=alias, channel=channel, enable=False)
 
 # for testing
 # TEC serial: DK0FPV2KA
@@ -209,7 +245,7 @@ if __name__ == "__main__":
 
         classInst = tecManager()
         tecAlias = "TEC-1"
-        tecSerial = "DK0FPV2KA"
+        tecSerial = "DK0FPV2K"
         await classInst.registerTEC(alias=tecAlias, serialnum=tecSerial)
         status = classInst.statusTEC()
         logger.debug(status)

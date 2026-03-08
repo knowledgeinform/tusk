@@ -20,7 +20,7 @@ from local_lib.utils.task_tracking import TaskManager
 DEFAULT_QUERIES = [
     "loop status",
     "object temperature",
-    "target object temperature",
+    # "target object temperature",
     "ramp temperature",
     "output current",
     "output voltage",
@@ -33,7 +33,7 @@ DEFAULT_QUERIES = [
 COMMAND_TABLE = {
     "loop status": [1200, ""],
     "object temperature": [1000, "degC"],
-    "target object temperature": [1010, "degC"],
+    # "target object temperature": [1010, "degC"],
     "output current": [1020, "A"],
     "output voltage": [1021, "V"],
     "sink temperature": [1001, "degC"],
@@ -75,6 +75,7 @@ class MeerstetterTEC(object):
         self._enabled = False
         self.serialnum = serialnum
         self.alias = alias
+        self.fan_state = {1: False, 2: False}
 
         self.loop_status = None
         self.object_temperature = None
@@ -116,6 +117,10 @@ class MeerstetterTEC(object):
             # get device address
             self.address = self._session.identify()
             logger.info(f"TEC connected to device address: {self.address}")
+
+            # Initialize fan control on connect
+            #self.init_fan_control()
+
         except Exception as err:
             logger.error(f"Cannot connect to TEC alias = {self.alias}")
             logger.exception(err)
@@ -127,6 +132,133 @@ class MeerstetterTEC(object):
         if self._session is None:
             self._connect()
         return self._session
+    
+    # FAN CONTROL
+
+    def configure_fan_gpio(self):
+        """
+        Configure GPIO3 -> Fan Channel 1
+        Configure GPIO4 -> Fan Channel 2
+        """
+
+        logger.info("Configuring GPIO3 -> Channel 1, GPIO4 -> Channel 2")
+
+        self._configure_single_gpio(instance=3, channel=1)
+        self._configure_single_gpio(instance=4, channel=2)
+
+
+    def _configure_single_gpio(self, instance: int, channel: int):
+
+        # 6100 - GPIO Function → Fan PWM (5)
+        self.session().set_parameter(
+            parameter_id=6100,
+            value=5,
+            address=self.address,
+            parameter_instance=instance,
+        )
+
+        # 6101 - GPIO Level Assignment → Positive (0)
+        self.session().set_parameter(
+            parameter_id=6101,
+            value=0,
+            address=self.address,
+            parameter_instance=instance,
+        )
+
+        # 6102 - GPIO Hardware Configuration → OUT PushPull (3)
+        self.session().set_parameter(
+            parameter_id=6102,
+            value=3,
+            address=self.address,
+            parameter_instance=instance,
+        )
+
+        # 6103 - GPIO Channel Assignment
+        self.session().set_parameter(
+            parameter_id=6103,
+            value=channel,
+            address=self.address,
+            parameter_instance=instance,
+        )
+
+
+    def configure_fan_parameters(self):
+        """
+        Configure fan controller parameters for BOTH channels
+        """
+
+        logger.info("Configuring fan parameters for channels 1 and 2")
+
+        for channel in [1, 2]:
+
+            # 6230 - PWM Frequency
+            # self.session().set_parameter(
+            #     parameter_id=6230,
+            #     value=1,
+            #     address=self.address,
+            #     parameter_instance=channel,
+            # )
+
+            # # 6212 - KP
+            # self.session().set_parameter(
+            #     parameter_id=6212,
+            #     value=1.0,
+            #     address=self.address,
+            #     parameter_instance=channel,
+            # )
+
+            # 6220 - Minimum Speed
+            self.session().set_parameter(
+                parameter_id=6220,
+                value=7000,
+                address=self.address,
+                parameter_instance=channel,
+            )
+
+            # 6226 - Fan Surveillance
+            self.session().set_parameter(
+                parameter_id=6226,
+                value=0,
+                address=self.address,
+                parameter_instance=channel,
+            )
+
+
+    def set_fan_enable(self, enable: bool, channel: int):
+        """
+        Enable or disable fan controller per channel
+        """
+
+        if channel not in (1, 2):
+            raise ValueError("Fan channel must be 1 or 2")
+
+        value = 0 if enable else 1
+
+        self.session().set_parameter(
+            parameter_id=6200,
+            value=value,
+            address=self.address,
+            parameter_instance=channel,
+        )
+
+        self.fan_state[channel] = enable
+
+        logger.info(
+            f"Fan control {'ENABLED' if enable else 'DISABLED'} for channel {channel}"
+        )
+
+
+    def init_fan_control(self):
+        """
+        Initialize fan configuration for both channels
+        """
+        self.configure_fan_gpio()
+        #self.configure_fan_parameters()
+
+        # Start with both disabled
+        self.set_fan_enable(False, channel=1)
+        self.set_fan_enable(False, channel=2)
+
 
     def get_data(self):
         data = {}
@@ -137,7 +269,11 @@ class MeerstetterTEC(object):
                     parameter_id=id,
                     address=self.address,
                     parameter_instance=self.channel,
+
                 )
+                print(id)
+                print(self.address)
+                print(self.channel  )
                 data.update({description: (value, unit)})
             except (ResponseException, WrongChecksum) as ex:
                 self.session().stop()
@@ -158,7 +294,7 @@ class MeerstetterTEC(object):
         # Only occurs when all data is collected:
         self.loop_status = data["loop status"][0]
         self.object_temperature = data["object temperature"][0]
-        self.target_object_temperature = data["target object temperature"][0]
+        # self.target_object_temperature = data["target object temperature"][0]
         self.current = data["output current"][0]
         self.voltage = data["output voltage"][0]
         self.elapsedTime = time.perf_counter() - self.startTime
@@ -300,7 +436,13 @@ class MeerstetterTEC(object):
                     f"Max temperature has been exceeded, shutting off TEC (ID: {self.alias})."
                 )
 
-    async def set_temp_hold(self, temp: float, hold: Union[float, int]):
+    async def set_temp_hold(self, temp: float, hold: Union[float, int], overshoot_temp: Optional[float], overshoot_delay: Optional[Union[float,int]]):
+        if (overshoot_temp is not None):
+            if overshoot_temp > 0:
+                logger.info(f"Setting overshoot_temp at {overshoot_temp}C, delaying {overshoot_delay} secs")
+                await self.sync_setTemp(overshoot_temp)
+                if overshoot_delay is not None:
+                    await asyncio.sleep(overshoot_delay)
         await self.sync_setTemp(temp)
         logger.info(f"Reached stability at {temp}C, waiting {hold} secs")
         await asyncio.sleep(hold)
@@ -360,7 +502,7 @@ if __name__ == "__main__":
 
     # initialize controller
     async def amain():
-        mc = MeerstetterTEC(serialnum="DK0FPV2KA")
+        mc = MeerstetterTEC(serialnum="DK0FPV2K")
         await mc.async_init()
         mc.disable()
 

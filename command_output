@@ -1,0 +1,219 @@
+2026-01-14 14:30:54.796 | SUCCESS  | tusk_scheduler.src.api.endpoints.config_api:clear_cached:55 - Cleared all config files cached in memory.
+2026-01-14 14:31:00.139 | SUCCESS  | tusk_scheduler.src.api.endpoints.config_api:clear_saved:62 - Cleared all config files in config directory: ['system_manifold_test_10_8_24.toml'].
+2026-01-14 14:31:07.580 | SUCCESS  | tusk_scheduler.src.api.endpoints.config_api:upload_system_files:18 - Succesfully uploaded system config file: system_manifold_test_10_8_24.toml.
+2026-01-14 14:31:13.836 | SUCCESS  | tusk_scheduler.src.api.endpoints.config_api:upload_module_files:30 - Succesfully uploaded module config file: module_manifold_test_10_8_24.toml.
+2026-01-14 14:31:17.437 | SUCCESS  | tusk_scheduler.src.api.endpoints.config_api:load_all_saved:77 - Succesfully loaded the following configs: ['system_manifold_test_10_8_24.toml', 'module_manifold_test_10_8_24.toml']
+2026-01-14 14:31:23.790 | INFO     | tusk_scheduler.src.services.session_service:_ping_module:556 - Succesfully pinged module 1.
+2026-01-14 14:31:23.790 | DEBUG    | local_lib.utils.task_tracking:a_init:20 - Async init for task_manager: ModuleSession_Sample Processing #1_1
+2026-01-14 14:31:23.790 | SUCCESS  | tusk_scheduler.src.services.session_service:async_init:518 - Loaded session settings for module: 1
+2026-01-14 14:31:23.790 | DEBUG    | local_lib.utils.task_tracking:_garbage_collector:47 - Starting garbage_collector for task_manager: ModuleSession_Sample Processing #1_1
+2026-01-14 14:31:27.819 | INFO     | tusk_scheduler.src.services.session_service:a_register_device:265 - <yellow>Sample Processing #1</yellow>  Registering device = uprocess --> START!
+2026-01-14 14:31:28.529 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:register_devices:70 - uProcess device registration already exists. Clearing current devices.
+2026-01-14 14:31:28.529 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:reset_devices:83 - Reset components for uProcess EIB: (('AIR', 'MPV1'), (None, 'OPEN', 'WATER', None, None, 'CLOSE', 'CP1', 'CP2'), ('SEQ', 'OPEN', None, None, 'BUFFER', 'WASTE', None, None), ('A', 'B'))
+2026-01-14 14:31:28.529 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:register_devices:45 - No uProcess devices currently registered. Beginning Device registration: usb_interface=Py_USBInterface(serial_number='E03AF42C4885EA11B6E152C15EA640B0', pnp_id=None) valve_manifold={'M1': Py_ValveManifold(addr=20, P1=Py_ValveModel(alias='TPV1', type='AV201', ports=['AIR', 'MPV1']), P2=Py_ValveModel(alias='MPV1', type='AV801', ports=['NONE', 'OPEN', 'WATER', 'NONE', 'NONE', 'CLOSE', 'CP1', 'CP2']), P3=Py_ValveModel(alias='MPV2', type='AV801', ports=['SEQ', 'OPEN', 'NONE', 'NONE', 'BUFFER', 'WASTE', 'NONE', 'NONE']), P4=Py_ValveModel(alias='A4', type='AV201', ports=['A', 'B']))} syringe_pump={'S1': Py_SyringePump(addr=84, volume_ul=100, default_flowrate=500, purge_fill_flowrate=2000)} syringe_valve_connection={'S1': 'TPV1'}
+2026-01-14 14:31:28.529 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:__init__:31 - EIB InitConnection status: 0
+2026-01-14 14:31:28.529 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:__init__:32 - EIB Initialization: Success!
+2026-01-14 14:31:28.529 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:online4VM_check:214 - Manifold online status: M1 - True
+2026-01-14 14:31:28.529 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:online4VM_check:225 - 4VM(s) Initialization: Success!
+2026-01-14 14:31:28.529 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:274 - Valve "TPV1", on M1 port 1, is detected and accounted for
+2026-01-14 14:31:28.529 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:274 - Valve "MPV1", on M1 port 2, is detected and accounted for
+2026-01-14 14:31:28.529 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:274 - Valve "MPV2", on M1 port 3, is detected and accounted for
+2026-01-14 14:31:28.529 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:268 - Valve "A4", on M1 port 4, is missing. Please inspect connection.
+2026-01-14 14:31:28.529 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:syringeOnlineCheck:345 - Syringe online statu: S1 - True
+2026-01-14 14:31:28.529 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:syringeOnlineCheck:355 - Syringe(s) Initialization: Success!
+2026-01-14 14:31:28.529 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:register_devices:58 - after valve and syringe driver
+2026-01-14 14:31:34.237 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:register_devices:68 - Completed uProcess device registration.
+2026-01-14 14:31:34.813 | INFO     | tusk_scheduler.src.services.session_service:a_register_device:304 - <yellow>Sample Processing #1</yellow>  Registering device = uprocess --> STOP!
+2026-01-14 14:31:40.614 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task']
+2026-01-14 14:31:47.097 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Start!
+2026-01-14 14:31:53.306 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:31:53.322 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:31:53.322 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:31:53.322 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:31:53.322 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:31:53.322 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 3), ('MPV1', 7)]
+2026-01-14 14:31:53.322 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 96μL: 1
+2026-01-14 14:31:53.322 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:31:58.606 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 96.0μL.
+2026-01-14 14:31:58.606 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:32:01.045 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 400 μL/min
+2026-01-14 14:32:16.164 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:32:16.164 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 96μL of AIR to "CP1" complete.
+2026-01-14 14:32:16.758 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Stop!
+2026-01-14 14:32:17.760 | DEBUG    | tusk_scheduler.src.services.session_service:_run_macro_task:428 - Macro M11 has completed execution!
+2026-01-14 14:32:39.382 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task']
+2026-01-14 14:32:40.423 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M21 [Purge Syringe]: Start!
+2026-01-14 14:32:43.429 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:32:43.429 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:32:43.429 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:32:43.429 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:32:43.429 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:32:43.429 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 1)]
+2026-01-14 14:32:43.429 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 100μL: 2
+2026-01-14 14:32:44.463 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:32:49.994 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 99.5738734676187μL.
+2026-01-14 14:32:49.994 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:160 - Full Cycle = Volume remaining: 0.4261265323813035, syr_pos = 0.1
+2026-01-14 14:32:49.994 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:32:54.312 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:32:54.312 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:32:54.874 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.4261265323813035μL.
+2026-01-14 14:32:54.874 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:32:54.874 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:32:55.419 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:32:55.419 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 100μL of AIR to "AIR" complete.
+2026-01-14 14:32:57.279 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M21 [Purge Syringe]: Stop!
+2026-01-14 14:32:58.295 | DEBUG    | tusk_scheduler.src.services.session_service:_run_macro_task:428 - Macro M21 has completed execution!
+2026-01-14 14:33:51.503 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task']
+2026-01-14 14:33:59.462 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Start!
+2026-01-14 14:34:03.199 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:34:03.199 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:34:03.199 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:34:03.199 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:34:03.199 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:34:03.199 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 3), ('MPV1', 7)]
+2026-01-14 14:34:03.199 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 96μL: 1
+2026-01-14 14:34:03.199 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:34:08.546 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 96.0μL.
+2026-01-14 14:34:08.546 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:34:10.991 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 400 μL/min
+2026-01-14 14:34:25.921 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:34:25.921 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 96μL of AIR to "CP1" complete.
+2026-01-14 14:34:26.499 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Stop!
+2026-01-14 14:34:27.484 | DEBUG    | tusk_scheduler.src.services.session_service:_run_macro_task:428 - Macro M11 has completed execution!
+2026-01-14 14:34:54.831 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task']
+2026-01-14 14:35:02.400 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Start!
+2026-01-14 14:35:05.667 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:35:05.667 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:35:05.667 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:35:05.667 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:35:05.682 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:35:05.682 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 3), ('MPV1', 7)]
+2026-01-14 14:35:05.682 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 96μL: 1
+2026-01-14 14:35:06.558 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:35:12.108 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 96.0μL.
+2026-01-14 14:35:12.108 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:35:14.516 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 400 μL/min
+2026-01-14 14:35:29.751 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:35:29.751 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 96μL of AIR to "CP1" complete.
+2026-01-14 14:35:30.507 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Stop!
+2026-01-14 14:35:31.508 | DEBUG    | tusk_scheduler.src.services.session_service:_run_macro_task:428 - Macro M11 has completed execution!
+2026-01-14 14:35:40.089 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task']
+2026-01-14 14:35:41.086 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M21 [Purge Syringe]: Start!
+2026-01-14 14:35:44.167 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:35:44.167 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:35:44.167 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:35:44.167 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:35:44.167 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:35:44.167 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 1)]
+2026-01-14 14:35:44.167 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 100μL: 2
+2026-01-14 14:35:45.187 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:35:50.647 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 99.5738734676187μL.
+2026-01-14 14:35:50.647 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:160 - Full Cycle = Volume remaining: 0.4261265323813035, syr_pos = 0.1
+2026-01-14 14:35:50.647 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:35:55.245 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:35:55.245 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:35:55.792 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.4261265323813035μL.
+2026-01-14 14:35:55.792 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:35:55.792 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:35:56.641 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task', 'run_macro_task']
+2026-01-14 14:35:56.641 | DEBUG    | tusk_scheduler.src.services.session_service:_check_run_macro_task:446 - Sample Processing #1 run_macro_task DONE: False
+2026-01-14 14:35:56.642 | WARNING  | tusk_scheduler.src.services.session_service:clear_macro_task:455 - Sample Processing #1 Cancelling current macro: M21.
+2026-01-14 14:35:56.642 | WARNING  | tusk_scheduler.src.services.session_service:schedule_macro_task:469 - <yellow>Sample Processing #1</yellow> Running new macro: M11 after previous cancellation!
+2026-01-14 14:35:57.667 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:35:57.667 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 100μL of AIR to "AIR" complete.
+2026-01-14 14:36:05.112 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Start!
+2026-01-14 14:36:08.272 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:36:08.272 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:36:08.272 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:36:08.272 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:36:08.272 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:36:08.272 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 3), ('MPV1', 7)]
+2026-01-14 14:36:08.272 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 96μL: 1
+2026-01-14 14:36:08.272 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:36:13.807 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 96.0μL.
+2026-01-14 14:36:13.807 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:36:16.198 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 400 μL/min
+2026-01-14 14:36:31.012 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:36:31.012 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 96μL of AIR to "CP1" complete.
+2026-01-14 14:36:31.699 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Stop!
+2026-01-14 14:36:32.710 | DEBUG    | tusk_scheduler.src.services.session_service:_run_macro_task:428 - Macro M11 has completed execution!
+2026-01-14 14:36:38.833 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task']
+2026-01-14 14:36:39.846 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M21 [Purge Syringe]: Start!
+2026-01-14 14:36:42.928 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:36:42.928 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:36:42.928 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:36:42.928 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:36:42.928 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:36:42.928 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 1)]
+2026-01-14 14:36:42.928 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 100μL: 2
+2026-01-14 14:36:43.938 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:36:49.542 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 99.5738734676187μL.
+2026-01-14 14:36:49.557 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:160 - Full Cycle = Volume remaining: 0.4261265323813035, syr_pos = 0.1
+2026-01-14 14:36:49.557 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:36:53.682 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:36:53.682 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:36:54.523 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.4261265323813035μL.
+2026-01-14 14:36:54.523 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:36:54.523 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:36:55.054 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:36:55.054 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 100μL of AIR to "AIR" complete.
+2026-01-14 14:36:56.516 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task', 'run_macro_task']
+2026-01-14 14:36:56.516 | DEBUG    | tusk_scheduler.src.services.session_service:_check_run_macro_task:446 - Sample Processing #1 run_macro_task DONE: False
+2026-01-14 14:36:56.516 | WARNING  | tusk_scheduler.src.services.session_service:clear_macro_task:455 - Sample Processing #1 Cancelling current macro: M21.
+2026-01-14 14:36:56.517 | WARNING  | tusk_scheduler.src.services.session_service:schedule_macro_task:469 - <yellow>Sample Processing #1</yellow> Running new macro: M11 after previous cancellation!
+2026-01-14 14:37:04.040 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Start!
+2026-01-14 14:37:07.249 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:37:07.249 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:37:07.249 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:37:07.249 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:37:07.249 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:37:07.249 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 3), ('MPV1', 7)]
+2026-01-14 14:37:07.249 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 96μL: 1
+2026-01-14 14:37:07.249 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:37:12.385 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 96.0μL.
+2026-01-14 14:37:12.385 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:37:14.772 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 400 μL/min
+2026-01-14 14:37:30.594 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:37:30.594 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 96μL of AIR to "CP1" complete.
+2026-01-14 14:37:31.282 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Stop!
+2026-01-14 14:37:32.298 | DEBUG    | tusk_scheduler.src.services.session_service:_run_macro_task:428 - Macro M11 has completed execution!
+2026-01-14 14:37:47.407 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task']
+2026-01-14 14:37:48.399 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M21 [Purge Syringe]: Start!
+2026-01-14 14:37:51.549 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:37:51.549 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:37:51.549 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:37:51.549 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:37:51.549 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:37:51.549 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 1)]
+2026-01-14 14:37:51.549 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 100μL: 2
+2026-01-14 14:37:52.393 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:37:58.237 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 99.5738734676187μL.
+2026-01-14 14:37:58.237 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:160 - Full Cycle = Volume remaining: 0.4261265323813035, syr_pos = 0.1
+2026-01-14 14:37:58.237 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:38:02.113 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:38:02.113 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:38:02.675 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.4261265323813035μL.
+2026-01-14 14:38:02.675 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:38:02.675 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:38:04.235 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:38:04.235 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 100μL of AIR to "AIR" complete.
+2026-01-14 14:38:05.235 | DEBUG    | local_lib.utils.task_tracking:list_tasks:43 - Task list: ['get_status_task', 'get_logger_task', 'device_uprocess_status_task', 'run_macro_task']
+2026-01-14 14:38:05.235 | DEBUG    | tusk_scheduler.src.services.session_service:_check_run_macro_task:446 - Sample Processing #1 run_macro_task DONE: False
+2026-01-14 14:38:05.235 | WARNING  | tusk_scheduler.src.services.session_service:clear_macro_task:455 - Sample Processing #1 Cancelling current macro: M21.
+2026-01-14 14:38:05.235 | WARNING  | tusk_scheduler.src.services.session_service:schedule_macro_task:469 - <yellow>Sample Processing #1</yellow> Running new macro: M11 after previous cancellation!
+2026-01-14 14:38:12.586 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Start!
+2026-01-14 14:38:15.745 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:102 - Start move fluid
+2026-01-14 14:38:15.745 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:116 - After first try
+2026-01-14 14:38:15.745 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.deviceRegister:valveOnlineCheck:322 - No change detected in valves presence. Continuing procedure.
+2026-01-14 14:38:15.745 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:123 - After valve check
+2026-01-14 14:38:15.745 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:132 - Intake Path: [('TPV1', 1)]
+2026-01-14 14:38:15.745 | DEBUG    | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:133 - Outtake Path: [('TPV1', 3), ('MPV1', 7)]
+2026-01-14 14:38:15.745 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:cycleCheck:288 - Number of cycle(s) to move 96μL: 1
+2026-01-14 14:38:15.745 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 2800 μL/min
+2026-01-14 14:38:21.218 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 96.0μL.
+2026-01-14 14:38:21.218 | WARNING  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:165 - Last Cycle = Volume remaining: 0, syr_pos = 0.1
+2026-01-14 14:38:23.641 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setFlowrate:39 - SPS01 Syringe S1 flowrate: 400 μL/min
+2026-01-14 14:38:38.963 | INFO     | Sample Processing #1 [1] | tusk_node.src.hardware.syringeDriver:setVolume:66 - SPS01 Syringe S1 is at 0.0μL.
+2026-01-14 14:38:38.963 | SUCCESS  | Sample Processing #1 [1] | tusk_node.src.hardware.Conductor:MoveFluid:178 - Moving 96μL of AIR to "CP1" complete.
+2026-01-14 14:38:39.605 | SUCCESS  | tusk_scheduler.src.services.session_service:log_macro_msg:344 - Sample Processing #1 http://127.0.0.1:8001| MACRO MSG: M1 [Step 1]: Stop!
+2026-01-14 14:38:40.605 | DEBUG    | tusk_scheduler.src.services.session_service:_run_macro_task:428 - Macro M11 has completed execution!

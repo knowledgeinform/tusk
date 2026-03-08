@@ -258,6 +258,51 @@ class ModuleSession:
     def get_status(self) -> str:
         return self._status.__repr__()
 
+    async def a_register_device(
+        self, service_name: str, model: API_Model_Class, data: str
+    ):
+        try:
+            logger.info(self._logger_context + f" Registering device = {service_name} --> START!")
+            await self._set_active_macro_flag(state=False)
+
+            res = await self.post(rel_path=model.func_path, data=data)
+
+            if isinstance(res, Response):
+                if res.status_code != status.HTTP_202_ACCEPTED:
+                    raise NodeHTTPMacroError(
+                        f"Module {self._module_id} has not succesfully accepted http macro api call. Error: "
+                    )
+
+        except Exception as err:
+            logger.error(
+                f"{self._logger_context} Error registering device: {service_name}"
+            )
+
+        await asyncio.sleep(1.0)
+
+        while self._macro_state_check():
+
+            if self._status.state == MacroState.ERROR:
+                raise NodeHardwareMacroError(
+                    self._logger_context + f"{self._status.error}"
+                )
+                
+            await asyncio.sleep(0.5)
+
+        # macro_state = await self._get_active_macro_flag()
+        # if not macro_state:
+        #     while True:
+        #         macro_state = await self._get_active_macro_flag()
+        #         if macro_state:
+        #             break
+        #         else:
+        #             await asyncio.sleep(0.1)
+        
+
+        await self._set_active_macro_flag(state=False)
+        
+        logger.info(self._logger_context + f" Registering device = {service_name} --> STOP!")
+
     async def macro_clear_error(self):
         async with AsyncClient(base_url=self._base_url) as ac:
             resp = await ac.post(url="/api/macro/clear_error")

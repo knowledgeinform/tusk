@@ -16,17 +16,30 @@ mcm = MotorControllerManager()
 mm = MacroManager()
 
 
-@router.post("/register_devices", tags=["register"])
-async def register_TEC(config_model: Py_Device, resp: Response):
+@router.post(
+    "/register_devices", tags=["register"], status_code=status.HTTP_202_ACCEPTED
+)
+async def register_mc(config_model: Py_Device, resp: Response):
     try:
         if test_config.get_test():
-            await asyncio.sleep(2)
+            # await asyncio.sleep(2)
             logger.opt(ansi=True).info(
                 test_config.log_prefix
                 + "completed <yellow>MOTOR_CONTROLLER</yellow> REGISTER_DEVICES"
             )
+
+            mm.set_macro(
+                macro_obj=mc_api.Func_RegisterMotorController_API,
+                param=config_model,
+                coro=asyncio.sleep(2),
+            )
         else:
-            await mcm.a_register_devices(config=config_model)
+            coro = mcm.a_register_devices(config=config_model)
+            mm.set_macro(
+                macro_obj=mc_api.Func_RegisterMotorController_API,
+                param=config_model,
+                coro=coro,
+            )
 
     except Exception as err:
         logger.exception(err)
@@ -34,7 +47,7 @@ async def register_TEC(config_model: Py_Device, resp: Response):
 
 
 @router.get("/status", tags=["MOTORCONTROLLER"])
-async def TEC_status(
+async def mc_status(
     resp: Response,
 ) -> Optional[Dict[str, mc_api.Py_MotorController_Status]]:
     try:
@@ -56,7 +69,7 @@ async def TEC_status(
             }
         else:
             s = await mcm.a_get_status_all()
-            logger.info(s)
+            # logger.info(s)
             return s
     except Exception as err:
         logger.exception(err)
@@ -139,7 +152,7 @@ async def motorcontroller_motor_close(
         if test_config.get_test():
             logger.opt(ansi=True).info(
                 test_config.log_prefix
-                + "accepted <yellow>MOTORCONTROLLER</yellow> MOTOR_CLOSE"
+                + f"accepted <yellow>MOTORCONTROLLER</yellow> MOTOR_CLOSE: {param.alias}, {param.close}"
             )
             mm.set_macro(
                 macro_obj=mc_api.Func_MotorController_MotorClose_API,

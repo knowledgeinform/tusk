@@ -11,7 +11,7 @@ class Py_Tec(BaseModel):
     ramp_rate: Union[int, float]
 
 
-def parse_tec_devices(config: Dict[str, Any]) -> Py_Tec:
+def parse_tec_devices(config: Dict[str, Any]) -> Mapping[str, Py_Tec]:
     device: Dict[str, Any] = config["device"]
     tec_obj: Py_Tec = {}
 

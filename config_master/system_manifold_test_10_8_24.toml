@@ -15,8 +15,8 @@ description = "System Config"
         ip_port = 8001
         module_name = "Sample Processing #1"
         module_id = 1
-        module_config_file = "module_motorcontroller_test.toml"
-        description = "Testing motor controller." 
+        module_config_file = "module_manifold_test_10_8_24.toml"
+        description = "Testing manifold" 
 
     # [module.2]
     #     ip_addr = "127.0.0.1"

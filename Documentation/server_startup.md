@@ -31,7 +31,8 @@
 
 ## Uploading Configs:
 1. Master config files stored on gitlab are located at the following path: `~\tusk_software\config_master\`
-2. Upload system config:
+2. Click on **/api/config/clear_saved** and click the **Try it out** button.
+3. Upload system config:
    1. Click on **/api/config/upload_system_files** and click the **Try it out** button.
    
    ![alt text](images/server_startup/image-2.png)

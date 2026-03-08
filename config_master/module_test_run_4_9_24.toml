@@ -16,12 +16,12 @@ description = "Running full test of chip to verify volumes."
     [device.uprocess]
 
         [device.uprocess.usb_interface]
-            serial_number = "017DAEED"
+            serial_number = "E03AF42C4885EA11B6E152C15EA640B0"
 
         [device.uprocess.valve_manifold]
 
             [device.uprocess.valve_manifold.M1]
-            addr = 19
+            addr = 84
             P1 = {alias = "A1", type = "AV201", ports = ["AIR","A3"]}
             P2 = {alias = "A2", type = "AV201", ports = ["CLOSE","OPEN"]}
             P3 = {alias = "A3", type = "AV801", ports = ["NONE","NONE","WATER","NONE","NONE","NONE","CHIP2","CHIP4"]}
@@ -31,7 +31,7 @@ description = "Running full test of chip to verify volumes."
         [device.uprocess.syringe_pump]
 
             [device.uprocess.syringe_pump.S1]
-            addr = 38
+            addr = 20
             volume_ul = 100
             default_flowrate = 500
             purge_fill_flowrate = 2000

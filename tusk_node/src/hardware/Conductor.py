@@ -55,6 +55,7 @@ class c_Conductor:
                 self.devices
             )  # Instantiating syringeDriver class
 
+            logger.info("after valve and syringe driver")
             # set default flowrates
             await self.set_Flowrate()
 
@@ -96,9 +97,9 @@ class c_Conductor:
         syringeSelect: str,
         fluid_typeVol: dict,
         output: str,
-        OC_valve: list[tuple],
+        OC_valve: Optional[list[tuple]],
     ):
-
+        logger.info("Start move fluid")
         syringeSelect = syringeSelect.upper()
 
         try:
@@ -111,11 +112,15 @@ class c_Conductor:
                 fl_Vol = val
         except Exception as e:
             logger.exception(e)
+            
+        logger.info("After first try")
 
         # Check for change in valve presence
         valveChange = self.devices.valveOnlineCheck()
         if valveChange is True:
-            return
+            logger.warning(f"Conductor: valve is not online!")
+        
+        logger.info("After valve check")
 
         # Acquiring paths and cycle check
         path_Intake = self.pathfinder(
@@ -132,7 +137,8 @@ class c_Conductor:
         volRemaining = fl_Vol
 
         # Setting OC valves
-        await self.valveControl.setOCValves(OC_valve)
+        if OC_valve is not None:
+            await self.valveControl.setOCValves(OC_valve)
 
         # Moving fluid:
         while cycle > 0 and volRemaining > 0:
@@ -144,12 +150,19 @@ class c_Conductor:
 
             # Intake to syringe
             # volRemaining = fl_Vol
+            
+            syr_pos = 0.1
+            # logger.warning(f"Last Cycle = Volume remaining: {volRemaining}, syr_pos = {syr_pos}")
             if cycle > 1:
                 await self.syringeControl.setVolume(syringeSelect, maxVoladj + 0.1)
                 volRemaining -= maxVoladj
+                syr_pos = 0.1
+                logger.warning(f"Full Cycle = Volume remaining: {volRemaining}, syr_pos = {syr_pos}")
             elif cycle == 1:
+                syr_pos = 0.1
                 await self.syringeControl.setVolume(syringeSelect, volRemaining + 0.1)
-                volRemaining -= volRemaining
+                volRemaining = 0
+                logger.warning(f"Last Cycle = Volume remaining: {volRemaining}, syr_pos = {syr_pos}")
 
             # Set valves to outtake
             await self.valveControl.setAllValves(path_Outtake)
@@ -158,7 +171,7 @@ class c_Conductor:
             await self.syringeControl.setFlowrate(syringeSelect, self.outtakeFlow)
 
             # Empty syringe
-            await self.syringeControl.setVolume(syringeSelect, 0.1)
+            await self.syringeControl.setVolume(syringeSelect, syr_pos)
 
             cycle -= 1
 

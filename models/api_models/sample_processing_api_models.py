@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Union, Dict, Tuple, List, Mapping, ClassVar, Literal, Optional
 
 from models.device_models.device_models_top import Py_Device
@@ -18,7 +18,7 @@ class Py_MoveFluid_Param(BaseModel):
     syringeSelect: str
     fluid_typeVol: Mapping[str, Union[int, float]]
     output: str
-    OC_valve: List[Tuple] = None
+    OC_valve: Optional[List[Tuple]] = Field(default=None)
 
 
 Func_MoveFluid_API = API_Model_Class(

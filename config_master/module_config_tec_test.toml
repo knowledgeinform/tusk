@@ -2,7 +2,7 @@
 module_name = "Sample Processing Module"
 module_id = 1
 ip_addr = "127.0.0.1"
-port = 8001
+ip_port = 8001
 
 [configuration]
 config_name = "Master Module Config"
@@ -13,53 +13,22 @@ description = "Testing sample processing module configuration file."
 
 [device]
     
-    # [device.uprocess]
-
-    #     [device.uprocess.usb_interface]
-    #         serial_number = "38A52D5D4E85EA118A8B50C15EA640B0"
-
-    #     [device.uprocess.valve_manifold]
-
-    #         [device.uprocess.valve_manifold.M1]
-    #         addr = 10
-    #         P1 = {alias = "A1", type = "AV201", ports = ["S1","A3"]}
-    #         P2 = {alias = "A2", type = "AV201", ports = ["OPEN","CLOSE"]}
-    #         P3 = {alias = "A3", type = "AV801", ports = ["AIR","H2O","CHIP4","NONE","NONE","CHIP2","NONE","NONE"]}
-    #         P4 = {alias = "A4", type = "AV201", ports = ["OPEN","CLOSE"]}
-    
-
-    #         # [device.uprocess.valve_manifold.M2]
-    #         # addr = 11
-
-    #     [device.uprocess.syringe_pump]
-
-    #         [device.uprocess.syringe_pump.S1]
-    #         addr = 103
-    #         volume_ul = 100
-    #         default_flowrate = 500.4
-    #         purge_fill_flowrate = 2000
-
-    #     [device.uprocess.syringe_valve_connection]
-    #         S1 = "A1"
-
-    
     [device.tec]
 
-
         [device.tec.T1]
-            usb_interface.serial_number = "DK0FPV2KA"
+            usb_interface.serial_number = "DK0FPV2K"
             channel = 1
             max_temp = 105
             sampling_period = 200 #ms
             ramp_rate = 2.5 #C/s
 
-        # [device.tec.T2]
-        #     usb_interface.serial_number = "ABC1H3"
-        #     channel = 2
-        #     max_temp = 90
-        #     sampling_period = 500 #ms
-        #     ramp_rate = 2.5 #C/s
+    # [device.motorcontroller]
 
+    #     [device.motorcontroller.MC1]
+    #         usb_interface.serial_number = "A4D131453C9CED11924BF76BE259FB3E"
+    #         default_speed = 200
+    #         open_position = 7000
+    #         closed_position = 10000
 
 
 [macros]
@@ -73,3 +42,132 @@ description = "Testing sample processing module configuration file."
     [macros.M1]
         L0 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 85, hold_time = 5}
         # L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95, hold_time = 5}
+
+    [macros.M11] #TEC Heating Main
+        description = "Main TEC PCR Macro"
+        L0 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Pause! Waiting for valves to be clamped."}
+        L1 = {func = "MACRO_PAUSE"}
+        L2 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Valves clamped, start!"}
+        L3 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+
+        #Initial denature 
+        L4 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 300}
+        L5 = {func = "MACRO_LOOP", macro_num = "M12", count = 35}
+        L6 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        L7 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 300}
+        L8 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Thermocycling completed, paused, waiting for valve clamps to be removed."}
+        # L7 = {func = "MACRO_PAUSE"}
+        L9 = {func = "MACRO_LOG", msg = "M11 [TEC Loop]: Stop!"}
+
+    [macros.M12] #TEC Heating Macro Loop
+        description = "PCR Thermocycling Profile #1"
+        L0 = {func = "MACRO_LOG", msg = "Starting TEC Heating Profile, Macro M12 loop."}
+        L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 30}
+        L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 55.0, hold_time = 30}
+        L3 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 45}
+        L4 = {func = "MACRO_LOG", msg = "Stopiing TEC Heating Profile, Macro M12 loop."}
+
+    [macros.M13] #TEC Shutdown
+        description = "TEC Shutdown"
+        L0 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+
+    [macros.M30] 
+        description = "Home motor controller"
+        L0 = {func = "MACRO_LOG", msg = "Homing motor controller. Starting Macro M30."}
+        L1 = {func = "MOTORCONTROLLER_HOME", alias = "MC1"}
+
+    [macros.M31]
+        description = "Close motor controller"
+        L0 = {func = "MACRO_LOG", msg = "Closing motor controller. Starting Macro M31."}
+        L1 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = true}
+
+    [macros.M32]
+        description = "Open motor controller"
+        L0 = {func = "MACRO_LOG", msg = "Opening motor controller. Starting Macro M32."}
+        L1 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = false}
+
+    [macros.M39] #Main MACRO
+        description = "test macro."
+        L0 = {func = "MACRO_LOG", msg = "Starting Macro: M0"}
+        L1 = {func = "MACRO_CALL", macro_num = "M31"}
+        L2 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+        L3 = {func = "MACRO_CALL", macro_num = "M12"}
+        L4 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        L5 = {func = "MACRO_CALL", macro_num = "M32"}
+        L6 = {func = "MACRO_LOG", msg = "Ending Macro: M0"}
+
+
+[macros.M40] #TEC Heating Main
+        description = "Automated valve PCR Macro"
+        L0 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Clamping valves."}
+        L1 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = true}
+        L2 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Valves clamped, start!"}
+        L3 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+
+        #Initial denature 
+        L4 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 300}
+        L5 = {func = "MACRO_LOOP", macro_num = "M12", count = 35}
+        L6 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 300}
+        L7 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        L8 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Thermocycling completed, paused, opening valves."}
+        L9 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = false}
+        L10 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Stop!"}
+
+[macros.M41] #TEC Heating Main
+        description = "Automated valve PCR Macro"
+        L0 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Clamping valves."}
+        #L1 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = true}
+        L2 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Valves clamped, start!"}
+        L3 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+
+        #Initial denature 
+        L4 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 300, overshoot_temp = 96.0, overshoot_delay = 3.0}
+        L5 = {func = "MACRO_LOOP", macro_num = "M42", count = 35}
+        L6 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 300}
+        L7 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        # L8 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Thermocycling completed, paused, opening valves."}
+        # L9 = {func = "MOTORCONTROLLER_MOTOR_CLOSE", alias = "MC1", close = false}
+        L10 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Stop!"}
+
+[macros.M42] #TEC Heating Macro Loop
+        description = "PCR Thermocycling Profile #1"
+        L0 = {func = "MACRO_LOG", msg = "Starting TEC Heating Profile, Macro M12 loop."}
+        L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 30, overshoot_temp = 96.0, overshoot_delay = 3.0}
+        L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 55.0, hold_time = 30, overshoot_temp = 53.0, overshoot_delay = 4.0}
+        L3 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 45, overshoot_temp = 73.0, overshoot_delay = 2.0}
+        L4 = {func = "MACRO_LOG", msg = "Stopiing TEC Heating Profile, Macro M12 loop."}
+
+[macros.M43] #TEC Heating Main
+        description = "Automated valve PCR Macro"
+        L0 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Clamping valves."}
+        L1 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+
+        #Initial denature 
+        L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 300, overshoot_temp = 96.0, overshoot_delay = 3.0}
+        L3 = {func = "MACRO_LOOP", macro_num = "M42", count = 35}
+        L4 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 300}
+        L5 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+        L6 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Thermocycling completed, paused, opening valves."}
+        # L7 = {func = "MOTORCONTROLLER_HOME", alias = "MC1"}
+        L8 = {func = "MACRO_LOG", msg = "M40 [TEC Loop]: Stop!"}
+
+
+
+[macros.M2]
+        L0 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = true}
+        L1 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = true}
+        L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 60, hold_time = 5}
+        L3 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = false}
+        L4 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = false}
+
+[macros.FAN_TEST_ON]
+        L0 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = true}
+        L1 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = true}
+        # L2 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = false}
+        # L3 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = false}
+
+[macros.FAN_TEST_OFF]
+        L0 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = false}
+        L1 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = false}
+        # L2 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = false}
+        # L3 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = false}

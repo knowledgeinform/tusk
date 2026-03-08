@@ -33,5 +33,5 @@ if __name__ == "__main__":
     print(f"or for Swagger (open API spec), http://localhost:{REST_PORT}/docs")
 
     uvicorn.run(
-        "tusk_node.src.rest_service:app", host="0.0.0.0", port=REST_PORT, reload=True
+        "tusk_node.src.rest_service:app", host="0.0.0.0", port=REST_PORT, reload=False
     )

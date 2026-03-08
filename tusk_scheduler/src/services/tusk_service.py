@@ -188,10 +188,16 @@ class TuskManager:
                 if service_name in register_dict.keys():
                     coro_model = register_dict[service_name]
                     data = devices.model_dump_json(exclude_none=True)
-                    # print(data)
-                    await self.sm.get_session(module_id=module_id).post(
-                        rel_path=coro_model.func_path, data=data
-                    )
+                    # # print(data)
+                    try:
+                        await self.sm.get_session(
+                            module_id=module_id
+                        ).a_register_device(
+                            service_name=service_name, model=coro_model, data=data
+                        )
+                    except Exception as err:
+                        logger.error(f"Error registering device: {service_name}")
+                        logger.exception(err)
                 else:
                     raise UnrecognizedServiceError(
                         f"'{service_name}' is not a recognized service."

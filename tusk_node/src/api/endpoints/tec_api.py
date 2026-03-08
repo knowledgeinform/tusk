@@ -18,18 +18,29 @@ tecm = tecManager()
 mm = MacroManager()
 
 
-@router.post("/register_devices", tags=["register"])
+@router.post(
+    "/register_devices", tags=["register"], status_code=status.HTTP_202_ACCEPTED
+)
 async def register_TEC(config_model: Py_Device, resp: Response):
     local_tecm = tecm
     try:
         if test_config.get_test():
-            await asyncio.sleep(2)
+            # await asyncio.sleep(2)
             logger.opt(ansi=True).info(
                 test_config.log_prefix
                 + "completed <yellow>TEC</yellow> REGISTER_DEVICES"
             )
+
+            mm.set_macro(
+                macro_obj=Func_RegisterTEC_API,
+                param=config_model,
+                coro=asyncio.sleep(2),
+            )
+
         else:
-            await local_tecm.register_devices(config_file=config_model)
+            coro = local_tecm.register_devices(config_file=config_model)
+
+            mm.set_macro(macro_obj=Func_RegisterTEC_API, param=config_model, coro=coro)
 
     except Exception as err:
         logger.exception(err)
@@ -50,7 +61,7 @@ async def TEC_status(resp: Response) -> Dict[str, Py_TEC_Status]:
                     serial_num="ABCDEFG",
                     enabled=False,
                     current_temp=1,
-                    target_temp=100,
+                    # target_temp=100,
                     loop_status=2,
                     temp_ramp_rate=3,
                 )
@@ -120,6 +131,8 @@ async def set_temperature_hold(temp_hold_param: Py_SetTempHold_Param, resp: Resp
                 alias=temp_hold_param.alias,
                 target_temp=temp_hold_param.target_temp,
                 hold_time=temp_hold_param.hold_time,
+                overshoot_temp=temp_hold_param.overshoot_temp,
+                overshoot_delay=temp_hold_param.overshoot_delay
             )
 
             local_mm.set_macro(
@@ -160,5 +173,38 @@ async def toggle_TEC(toggle_TEC_param: Py_Toggle_TEC_Param, resp: Response):
     except Exception as err:
         local_mm.state_error(error=err)
 
+        logger.exception(err)
+        resp.status_code = status.HTTP_400_BAD_REQUEST
+
+@router.post("/toggle_fan", tags=["TEC"], status_code=status.HTTP_202_ACCEPTED)
+async def toggle_fan(toggle_fan_param: Py_Toggle_Fan_Param, resp: Response):
+    local_tecm = tecm
+    local_mm = mm
+
+    try:
+        if test_config.get_test():
+            logger.opt(ansi=True).info(
+                test_config.log_prefix + "accepted <yellow>TEC</yellow> TOGGLE_FAN"
+            )
+            mm.set_macro(
+                macro_obj=Func_Toggle_Fan_API,
+                param=toggle_fan_param,
+                coro=asyncio.sleep(2),
+            )
+        else:
+            coro = local_tecm.setFanEnable(
+                alias=toggle_fan_param.alias,
+                channel=toggle_fan_param.channel,
+                enable=toggle_fan_param.enable,
+            )
+
+            local_mm.set_macro(
+                macro_obj=Func_Toggle_Fan_API,
+                param=toggle_fan_param,
+                coro=coro,
+            )
+
+    except Exception as err:
+        local_mm.state_error(error=err)
         logger.exception(err)
         resp.status_code = status.HTTP_400_BAD_REQUEST

@@ -56,7 +56,7 @@ class MeerstetterTEC(object):
         serialnum: str,
         alias: str,
         channel=1,
-        ramp_rate: Union[int, float] = 3,
+        ramp_rate: Union[int, float] = 5,
         max_temp: Union[int, float] = 105,
         sampling_period: Union[int, float] = 0.2,
         queries=DEFAULT_QUERIES,
@@ -232,7 +232,7 @@ class MeerstetterTEC(object):
         if channel not in (1, 2):
             raise ValueError("Fan channel must be 1 or 2")
 
-        value = 0 if enable else 1
+        value = 1 if enable else 0
 
         self.session().set_parameter(
             parameter_id=6200,
@@ -271,9 +271,9 @@ class MeerstetterTEC(object):
                     parameter_instance=self.channel,
 
                 )
-                print(id)
-                print(self.address)
-                print(self.channel  )
+                # print(id)
+                # print(self.address)
+                # print(self.channel  )
                 data.update({description: (value, unit)})
             except (ResponseException, WrongChecksum) as ex:
                 self.session().stop()
@@ -284,7 +284,7 @@ class MeerstetterTEC(object):
 
                 self.loop_status = None
                 self.object_temperature = None
-                self.target_object_temperature = None
+                # self.target_object_temperature = None
                 self.current = None
                 self.voltage = None
                 self.elapsedTime = None
@@ -309,7 +309,9 @@ class MeerstetterTEC(object):
         # assertion to explicitly enter floats
         value = float(_value)
         logger.info(f"set object temperature for channel {self.channel} to {value} C")
-        self.loop_status = 1
+        # store locally
+        self.target_object_temperature = value
+        #self.loop_status = 1
         return self.session().set_parameter(
             parameter_id=3000,
             value=value,
@@ -369,6 +371,34 @@ class MeerstetterTEC(object):
             address=self.address,
             parameter_instance=self.channel,
         )
+    
+    # def _set_enable(self, enable=True):
+    #     """
+    #     Enable or disable control loop
+    #     :param enable: bool
+    #     :param channel: int
+    #     :return:
+    #     """
+    #     value, description = (1, "enabling") if enable else (0, "disabling")
+    #     logger.info(f"{description} loop for channel {self.channel}")
+    #     return self.session().set_parameter(
+    #         parameter_id=1200,
+    #         value=value,
+    #         address=self.address,
+    #         parameter_instance=self.channel,
+    #     )
+    
+    # def _set_enable(self, enable=True):
+
+    #     value = 1 if enable else 0
+    #     logger.info(f"{'enabling' if enable else 'disabling'} loop for channel {self.channel}")
+
+    #     return self.session().set_parameter(
+    #         parameter_id=2010,
+    #         value=value,
+    #         address=self.address,
+    #         parameter_instance=self.channel,
+    # )
 
     async def enable(self):
         """
@@ -395,6 +425,29 @@ class MeerstetterTEC(object):
         # print(f"Checking loop stability: {(temp1 and temp2)}")
         return temp1 and temp2
 
+    # def check_loop_stability(self) -> bool:
+    #     # if (
+    #     #     self.loop_status is None
+    #     #     or self.object_temperature is None
+    #     #     or self.target_object_temperature is None
+    #     # ):
+    #     #     return False
+
+    #     if None in (
+    #         self.loop_status,
+    #         self.object_temperature,
+    #         self.target_object_temperature,
+    #     ):
+    #         return False
+
+    #     return (
+    #         self.loop_status == 2
+    #         and abs(self.target_object_temperature - self.object_temperature) < 0.25
+    #     )
+    
+    # # def check_loop_stability(self) -> bool:
+    # #     return self.loop_status == 2
+
     async def sync_setTemp(self, temp: float) -> bool:
         try:
             print(f"printing _enabled {self._enabled}")
@@ -407,9 +460,40 @@ class MeerstetterTEC(object):
         except Exception as err:
             logger.exception(err)
 
+        # while True:
+    
+        #     # DEBUG PRINT HERE
+        #     print(
+        #         "loop_status:",
+        #         self.loop_status,
+        #         "object_temp:",
+        #         self.object_temperature,
+        #         "target:",
+        #         self.target_object_temperature,
+        #     )
+        #     if self.check_loop_stability():
+        #         break
+        #     await asyncio.sleep(0.1)
+        
         while True:
+
+            power = None
+            if self.current is not None and self.voltage is not None:
+                power = self.current * self.voltage
+
+            print(
+                f"[TEC {self.alias}] "
+                f"Status: {self.loop_status} | "
+                f"Temp: {self.object_temperature:.2f}°C | "
+                f"Target: {self.target_object_temperature:.2f}°C | "
+                f"I: {self.current:.3f} A | "
+                f"V: {self.voltage:.3f} V | "
+                f"P: {power:.3f} W" if power is not None else "P: None"
+            )
+
             if self.check_loop_stability():
                 break
+
             await asyncio.sleep(0.1)
 
     async def getData_coroutine(self, _interval: Optional[float] = None):

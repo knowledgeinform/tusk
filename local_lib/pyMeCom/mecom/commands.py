@@ -42,7 +42,6 @@ TEC_PARAMETERS = [
     {"id": 6220, "name": "Fan 0% Speed", "format": "FLOAT32"},
     {"id": 6226, "name": "Fan Surveillance", "format": "INT32"},
     {"id": 6230, "name": "Fan PWM Frequency", "format": "INT32"},
-
 ]
 
 

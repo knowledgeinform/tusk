@@ -29,10 +29,14 @@ description = "System Config"
 
 [macros]
 
+    # [macros.M0]
+    #     L0 = {func = "MODULE_MACRO_CALL", module_id = 2, macro_num = "M1"} 
+    #     L1 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M0"}
+    #     L2 = {func = "MODULE_MACRO_CALL", module_id = 2, macro_num = "M2"}
+
     [macros.M0]
-        L0 = {func = "MODULE_MACRO_CALL", module_id = 2, macro_num = "M1"} 
-        L1 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M0"}
-        L2 = {func = "MODULE_MACRO_CALL", module_id = 2, macro_num = "M2"}
+        description = "Run manifold valve steps and TEC heating PCR workflow."
+        L0 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M200"}
 
  
 

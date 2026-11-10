@@ -1,0 +1,43 @@
+
+[system]
+name = "OGRe System #1"
+
+[configuration]
+config_name = "Tusk Full Workflow System"
+version = "0.2"
+date = "10/30/2026"
+author = "Tusk"
+description = "Combined manifold and TEC system configuration"
+
+[module]
+
+    [module.1]
+    ip_addr = "127.0.0.1"
+    ip_port = 8001
+    module_name = "Sample Processing #1"
+    module_id = 1
+    module_config_file = "module_tusk_full_workflow.toml"
+    description = "Combined sample processing, PCR, cleanup, ONT and sequencing module"
+
+[macros]
+
+    [macros.M0]
+    description = "Safe default entry point. Does not actuate hardware."
+    L0 = {func = "MACRO_LOG", msg = "Tusk combined configuration loaded. Full workflow is NOT automatically started."}
+    L1 = {func = "MACRO_LOG", msg = "Review hardware and fluid routing before explicitly calling system M200."}
+
+    [macros.M100]
+    description = "Run PCR chamber loading only."
+    L0 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M0"}
+
+    [macros.M144]
+    description = "Run selected M44 pneumatic PCR macro only."
+    L0 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M44"}
+
+    [macros.M114]
+    description = "Run sequencer transfer macro only."
+    L0 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M114"}
+
+    [macros.M200]
+    description = "Run complete A-M automated workflow. REQUIRES hardware validation."
+    L0 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M200"}

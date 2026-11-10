@@ -38,6 +38,11 @@ description = "System Config"
     [macros.M0]
         L0 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "FAN_TEST_ON"}
         L1 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "FAN_TEST_OFF"}
+        L2 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M42"}
+        L3 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M1"}
+        L4 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M44"} # TEC heating with valve and fan actuation
+        L5 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M200"} #M114, M44
+        L6 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "M21"}
         # L0 = {func = "MODULE_MACRO_CALL", module_id = 1, macro_num = "FAN_TEST"}
         
 

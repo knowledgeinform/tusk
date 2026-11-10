@@ -1,0 +1,407 @@
+
+[module]
+module_name = "Sample Processing Module"
+module_id = 1
+ip_addr = "127.0.0.1"
+ip_port = 8001
+
+[configuration]
+config_name = "Tusk Combined Manifold and TEC"
+version = "0.2"
+date = "10/30/2026"
+author = "Tusk"
+description = "Combined A-M workflow with M44 PCR thermocycling"
+
+# IMPORTANT:
+# This file consolidates supplied macro definitions.
+# It is NOT a validated end-to-end hardware protocol.
+#
+# Check before running:
+# 1. TEC USB serial number and T1 channel wiring.
+# 2. MPV1 OPEN/CLOSE physical port mapping.
+# 3. B-D loading movement boundaries.
+# 4. Cleanup and ONT fluid routing.
+# 5. S1 commands greater than 100 uL.
+# 6. M44 pneumatic channel assignments.
+# 7. Sequencer delivery route and delivered volume.
+
+[device]
+
+    [device.uprocess]
+
+        [device.uprocess.usb_interface]
+        serial_number = "E03AF42C4885EA11B6E152C15EA640B0"
+
+        [device.uprocess.valve_manifold]
+
+            [device.uprocess.valve_manifold.M1]
+            addr = 20
+
+            P1 = {alias = "TPV1", type = "AV201", ports = ["AIR","MPV1"]}
+
+            P2 = {alias = "MPV1", type = "AV801", ports = ["NONE","OPEN","WATER","NONE","NONE","CLOSE","CP1","CP2"]}
+
+            P3 = {alias = "MPV2", type = "AV801", ports = ["SEQ","OPEN","NONE","NONE","BUFFER","WASTE","NONE","NONE"]}
+
+            P4 = {alias = "A4", type = "AV201", ports = ["A","B"]}
+
+        [device.uprocess.syringe_pump]
+
+            [device.uprocess.syringe_pump.S1]
+            addr = 84
+            volume_ul = 100
+            default_flowrate = 500
+            purge_fill_flowrate = 2000
+
+        [device.uprocess.syringe_valve_connection]
+        S1 = "TPV1"
+
+    [device.tec]
+
+        [device.tec.T1]
+        # Selected from module_config_tec_test.toml.
+        # Alternative serial from manifold file: DK0FPV2KA.
+        usb_interface.serial_number = "DK0AC8NS"
+        channel = 1
+        max_temp = 105
+        sampling_period = 200
+        ramp_rate = 2.5
+
+[macros]
+
+    # ==================================================
+    # PCR LOADING — STEPS B-D
+    # ==================================================
+
+    [macros.M0]
+    description = "PCR chamber loading: five purge/movement pairs followed by MPV1 OPEN."
+
+    L0 = {func = "MACRO_LOG", msg = "M0: Starting PCR chamber loading."}
+
+    L1 = {func = "MACRO_CALL", macro_num = "M21"}
+    L2 = {func = "MACRO_CALL", macro_num = "M1"}
+
+    L3 = {func = "MACRO_CALL", macro_num = "M21"}
+    L4 = {func = "MACRO_CALL", macro_num = "M1"}
+
+    L5 = {func = "MACRO_CALL", macro_num = "M21"}
+    L6 = {func = "MACRO_CALL", macro_num = "M1"}
+
+    L7 = {func = "MACRO_CALL", macro_num = "M21"}
+    L8 = {func = "MACRO_CALL", macro_num = "M1"}
+
+    L9 = {func = "MACRO_CALL", macro_num = "M21"}
+    L10 = {func = "MACRO_CALL", macro_num = "M1"}
+
+    L11 = {func = "MACRO_CALL", macro_num = "M10"}
+    L12 = {func = "MACRO_LOG", msg = "M0: PCR loading complete."}
+
+    [macros.M21]
+    description = "Purge syringe using 100 uL AIR to AIR."
+
+    L0 = {func = "MACRO_LOG", msg = "M21: Purge start."}
+    L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+    L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "AIR"}
+    L3 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+    L4 = {func = "MACRO_LOG", msg = "M21: Purge complete."}
+
+    [macros.M1]
+    description = "PCR loading movement: AIR 96 uL to CP1."
+
+    L0 = {func = "SET_VALVES", listTuple = [["MPV1", "CLOSE"]]}
+    L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 400}
+    L2 = {func = "MACRO_LOG", msg = "M1: PCR loading movement start."}
+    L3 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+    L4 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 96}, output = "CP1"}
+    L5 = {func = "MACRO_LOG", msg = "M1: PCR loading movement complete."}
+
+    [macros.M10]
+    description = "Set MPV1 OPEN after loading."
+
+    L0 = {func = "SET_VALVES", listTuple = [["MPV1", "OPEN"]]}
+
+    # ==================================================
+    # PCR THERMOCYCLING — STEP E
+    # SELECTED PROFILE: M44 -> M12 x 35
+    # ==================================================
+
+    [macros.M12]
+    description = "PCR cycle: 95C 30s, 55C 30s, 72C 45s."
+
+    L0 = {func = "MACRO_LOG", msg = "M12: PCR cycle start."}
+    L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 30}
+    L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 55.0, hold_time = 30}
+    L3 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 45}
+    L4 = {func = "MACRO_LOG", msg = "M12: PCR cycle complete."}
+
+    [macros.M44]
+    description = "Selected PCR macro with pneumatic valve actuation, cooling fan and M12 x 35."
+
+    L0 = {func = "MACRO_LOG", msg = "M44: Closing pneumatic valves."}
+    L1 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = true}
+
+    L2 = {func = "MACRO_LOG", msg = "M44: Starting TEC cooling fan."}
+    L3 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = true}
+
+    L4 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+
+    L5 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 95.0, hold_time = 300, overshoot_temp = 96.0, overshoot_delay = 3.0}
+
+    L6 = {func = "MACRO_LOOP", macro_num = "M12", count = 35}
+
+    L7 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 72.0, hold_time = 300}
+
+    L8 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+
+    L9 = {func = "MACRO_LOG", msg = "M44: Releasing pneumatic valves."}
+    L10 = {func = "TOGGLE_FAN", alias = "T1", channel = 1, enable = false}
+
+    L11 = {func = "MACRO_LOG", msg = "M44: Stopping TEC cooling fan."}
+    L12 = {func = "TOGGLE_FAN", alias = "T1", channel = 2, enable = false}
+
+    L13 = {func = "MACRO_LOG", msg = "M44: PCR complete."}
+
+    # Alternative historical TEC profile.
+    # Defined for reference, not used by M200.
+
+    [macros.M14]
+    description = "Alternative PCR macro using M15 x 35."
+
+    L0 = {func = "MACRO_LOG", msg = "M14: Starting alternative PCR profile."}
+    L1 = {func = "TOGGLE_TEC", alias = "T1", enable = true}
+    L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 94.0, hold_time = 300}
+    L3 = {func = "MACRO_LOOP", macro_num = "M15", count = 35}
+    L4 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+    L5 = {func = "MACRO_LOG", msg = "M14: Alternative PCR profile complete."}
+
+    [macros.M15]
+    description = "Alternative PCR cycle: 94C 45s, 55C 30s, 65C 30s."
+
+    L0 = {func = "MACRO_LOG", msg = "M15: Cycle start."}
+    L1 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 94.0, hold_time = 45}
+    L2 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 55.0, hold_time = 30}
+    L3 = {func = "SET_TEMP_HOLD", alias = "T1", target_temp = 65.0, hold_time = 30}
+    L4 = {func = "MACRO_LOG", msg = "M15: Cycle complete."}
+
+    [macros.M16]
+    description = "TEC shutdown."
+
+    L0 = {func = "TOGGLE_TEC", alias = "T1", enable = false}
+
+    # ==================================================
+    # CLEANUP — STEPS F-G
+    # Historical movements retained as supplied.
+    # ==================================================
+
+    [macros.M3]
+    description = "Transfer to cleanup chamber, incubate and reverse movement."
+
+    L0 = {func = "MACRO_LOG", msg = "M3: Cleanup start."}
+    L1 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
+    L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 94}, output = "CP1"}
+    L3 = {func = "MACRO_SLEEP", time = 120}
+
+    L4 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L5 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 200, flowrate_out = 2800}
+    L6 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
+    L7 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"CP1" = 94}, output = "AIR"}
+    L8 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+    L9 = {func = "MACRO_LOG", msg = "M3: Cleanup complete."}
+
+    # ==================================================
+    # WATER RESUSPENSION — STEP H
+    # ==================================================
+
+    [macros.M4]
+    description = "Add 75 uL water, position with 86 uL air, incubate 120s."
+
+    L0 = {func = "MACRO_LOG", msg = "M4: Water resuspension start."}
+    L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "MACRO_LOG", msg = "M4: Positioning water."}
+    L3 = {func = "SET_VALVES", listTuple = [["MPV2", "OPEN"]]}
+    L4 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"WATER" = 75}, output = "CP2"}
+    L5 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 86}, output = "CP2"}
+
+    L6 = {func = "MACRO_LOG", msg = "M4: Incubating."}
+    L7 = {func = "MACRO_SLEEP", time = 120}
+
+    L8 = {func = "MACRO_LOG", msg = "M4: Purging water line."}
+    L9 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+    L10 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "WATER"}
+    L11 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 200}
+    L12 = {func = "MACRO_LOG", msg = "M4: Complete."}
+
+    # ==================================================
+    # ONT1 — STEPS I-J
+    # ==================================================
+
+    [macros.M5]
+    description = "Advance fluid toward ONT1 with 135 uL air and incubate 600s."
+
+    L0 = {func = "MACRO_LOG", msg = "M5: ONT1 start."}
+    L1 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 135}, output = "CP2"}
+    L2 = {func = "MACRO_LOG", msg = "M5: ONT1 incubation."}
+    L3 = {func = "MACRO_SLEEP", time = 600}
+    L4 = {func = "MACRO_LOG", msg = "M5: ONT1 complete."}
+
+    # ==================================================
+    # ONT2 — STEPS K-L
+    # ==================================================
+
+    [macros.M6]
+    description = "Advance fluid toward ONT2 with 140 uL air and incubate 600s."
+
+    L0 = {func = "MACRO_LOG", msg = "M6: ONT2 start."}
+    L1 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 140}, output = "CP2"}
+    L2 = {func = "MACRO_LOG", msg = "M6: ONT2 incubation."}
+    L3 = {func = "MACRO_SLEEP", time = 600}
+    L4 = {func = "MACRO_LOG", msg = "M6: ONT2 complete."}
+
+    # Historical final push.
+    # Not selected by M200 because M114 is used.
+
+    [macros.M7]
+    description = "Historical final product push: AIR 160 uL to CP2."
+
+    L0 = {func = "MACRO_LOG", msg = "M7: Final push start."}
+    L1 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 160}, output = "CP2"}
+    L2 = {func = "MACRO_LOG", msg = "M7: Final push complete."}
+
+    # ==================================================
+    # SYRINGE PREPARATION AND PRIMING
+    # ==================================================
+
+    [macros.M1000]
+    description = "Prepare syringe using TPV1 AIR and SET_VOLUME."
+
+    L0 = {func = "MACRO_LOG", msg = "M1000: Syringe preparation start."}
+    L1 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 2800}
+    L2 = {func = "SET_VALVES", listTuple = [["TPV1", "AIR"]]}
+    L3 = {func = "SET_VOLUME", syrSelect = "S1", targetVol = 0.1}
+    L4 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2000, flowrate_out = 2000}
+    L5 = {func = "MACRO_LOG", msg = "M1000: Syringe preparation complete."}
+
+    [macros.M100]
+    description = "Prime CL5 with buffer."
+
+    L0 = {func = "MACRO_LOG", msg = "M100: Buffer priming start."}
+    L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 400, flowrate_out = 2800}
+    L3 = {func = "SET_VALVES", listTuple = [["MPV2", "BUFFER"]]}
+    L4 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"CP2" = 135}, output = "AIR"}
+
+    L5 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L6 = {func = "SET_VALVES", listTuple = [["MPV2", "SEQ"]]}
+    L7 = {func = "SET_PROCESS_FLOWRATE", flowrate_in = 2800, flowrate_out = 400}
+    L8 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 120}, output = "CP2"}
+    L9 = {func = "MACRO_LOG", msg = "M100: Buffer priming complete."}
+
+    [macros.M101]
+    description = "Prime CL2 and CL4 with water."
+
+    L0 = {func = "MACRO_LOG", msg = "M101: Water priming start."}
+    L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"WATER" = 132}, output = "CP2"}
+    L3 = {func = "MACRO_LOG", msg = "M101: Water priming complete."}
+
+    # ==================================================
+    # SEQUENCER TRANSFER — STEP M
+    # ==================================================
+
+    [macros.M110]
+    description = "Initial off-chip waste-path movement."
+
+    L0 = {func = "MACRO_LOG", msg = "M110: Waste-path movement start."}
+    L1 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+    L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 160}, output = "CP2"}
+    L3 = {func = "MACRO_LOG", msg = "M110: Complete."}
+
+    [macros.M111]
+    description = "First sequencer-directed movement."
+
+    L0 = {func = "MACRO_LOG", msg = "M111: Sequencer loading start."}
+    L1 = {func = "SET_VALVES", listTuple = [["MPV2", "SEQ"]]}
+    L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 50}, output = "CP2"}
+    L3 = {func = "MACRO_LOG", msg = "M111: Complete."}
+
+    [macros.M112]
+    description = "Purge IL2 to waste."
+
+    L0 = {func = "MACRO_LOG", msg = "M112: IL2 purge start."}
+    L1 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+    L2 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "CP2"}
+    L3 = {func = "MACRO_LOG", msg = "M112: Complete."}
+
+    [macros.M113]
+    description = "Buffer-connected withdrawal, sequencer delivery and final waste movement."
+
+    L0 = {func = "MACRO_LOG", msg = "M113: Sequencer transfer start."}
+
+    L1 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L2 = {func = "SET_VALVES", listTuple = [["MPV2", "BUFFER"]]}
+    L3 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"CP2" = 110}, output = "AIR"}
+
+    L4 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L5 = {func = "SET_VALVES", listTuple = [["MPV2", "SEQ"]]}
+    L6 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 170}, output = "CP2"}
+
+    L7 = {func = "MACRO_CALL", macro_num = "M1000"}
+    L8 = {func = "SET_VALVES", listTuple = [["MPV2", "WASTE"]]}
+    L9 = {func = "MOVE_FLUID", syringeSelect = "S1", fluid_typeVol = {"AIR" = 100}, output = "CP2"}
+
+    L10 = {func = "MACRO_LOG", msg = "M113: Complete."}
+
+    [macros.M114]
+    description = "Complete sequencer-related transfer sequence."
+
+    L0 = {func = "MACRO_LOG", msg = "M114: Sequencer transfer start."}
+    L1 = {func = "MACRO_CALL", macro_num = "M110"}
+    L2 = {func = "MACRO_CALL", macro_num = "M111"}
+    L3 = {func = "MACRO_CALL", macro_num = "M112"}
+    L4 = {func = "MACRO_CALL", macro_num = "M113"}
+    L5 = {func = "MACRO_LOG", msg = "M114: Sequencer transfer complete."}
+
+    # ==================================================
+    # COMPLETE A-M WORKFLOW — REVIEW ONLY
+    #
+    # Step A is manual.
+    # Steps B-D: M0
+    # Step E: M44
+    # Steps F-G: M3
+    # Step H: M4
+    # Steps I-J: M5
+    # Steps K-L: M6
+    # Step M: M114
+    #
+    # This macro is fully defined but must NOT be
+    # executed until the hardware and routing checks
+    # above have been completed.
+    # ==================================================
+
+    [macros.M200]
+    description = "Full A-M workflow. REVIEW ONLY until hardware validated."
+
+    L0 = {func = "MACRO_LOG", msg = "M200: Starting complete Tusk workflow."}
+
+    L1 = {func = "MACRO_LOG", msg = "M200: Steps B-D - PCR chamber loading."}
+    L2 = {func = "MACRO_CALL", macro_num = "M0"}
+
+    L3 = {func = "MACRO_LOG", msg = "M200: Step E - PCR thermocycling with M44."}
+    L4 = {func = "MACRO_CALL", macro_num = "M44"}
+
+    L5 = {func = "MACRO_LOG", msg = "M200: Steps F-G - Cleanup."}
+    L6 = {func = "MACRO_CALL", macro_num = "M3"}
+
+    L7 = {func = "MACRO_LOG", msg = "M200: Step H - Water resuspension."}
+    L8 = {func = "MACRO_CALL", macro_num = "M4"}
+
+    L9 = {func = "MACRO_LOG", msg = "M200: Steps I-J - ONT1."}
+    L10 = {func = "MACRO_CALL", macro_num = "M5"}
+
+    L11 = {func = "MACRO_LOG", msg = "M200: Steps K-L - ONT2."}
+    L12 = {func = "MACRO_CALL", macro_num = "M6"}
+
+    L13 = {func = "MACRO_LOG", msg = "M200: Step M - Sequencer transfer."}
+    L14 = {func = "MACRO_CALL", macro_num = "M114"}
+
+    L15 = {func = "MACRO_LOG", msg = "M200: Complete Tusk workflow finished."}

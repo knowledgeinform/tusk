@@ -292,6 +292,19 @@ description = "Verify chip manifold interface"
     L2 = {func = "MACRO_CALL", macro_num = "M112"}
     L3 = {func = "MACRO_CALL", macro_num = "M113"}
 
+    [macros.M200]
+    description = "Full manifold valve steps followed by TEC heating PCR macro."
+
+    L0 = {func = "MACRO_LOG", msg = "M200: Starting manifold + TEC PCR workflow."}
+
+    # Run manifold valve/fluid steps
+    L1 = {func = "MACRO_CALL", macro_num = "M114"}
+
+    # Run TEC heating steps
+    L2 = {func = "MACRO_CALL", macro_num = "M14"}
+
+    L3 = {func = "MACRO_LOG", msg = "M200: Finished manifold + TEC PCR workflow."}
+
 
 
     
